@@ -37,10 +37,10 @@ const RL_CODES = RL_DISC.map(d => d.code);
 const RL_DISC_NC = RL_DISC.concat([{ code: 'HSE', head: 'HEALTH, SAFETY & ENVIRONMENT (HSE)', sum: 'HSE' }]);
 const rlDiscs = kind => rlIsNc(kind) ? RL_DISC_NC : RL_DISC;
 const rlCodes = kind => rlDiscs(kind).map(d => d.code);
-const RL_BLOCK = [['client', 'CLIENT'], ['consultant', 'CONSULTANT'], ['mepConsultant', 'MEP CONSULTANT'], ['mainContractor', 'MAIN CONTRACTOR'], ['mepContractor', 'MEP CONTRACTOR']];
-// the MIR workbook (user's sample of 10 Dec 2026) has four block rows: no MEP CONSULTANT row
-const RL_BLOCK_MIR = RL_BLOCK.filter(b => b[0] !== 'mepConsultant');
-const rlBlock = kind => kind === 'mir' ? RL_BLOCK_MIR : RL_BLOCK;
+// the block of every log: Client, Consultant, Main Contractor and the MEP Contractor (the Subcontractor). No MEP CONSULTANT row
+// (user, 10 Dec 2026: first the MIR sample, then "apply this to MSRA Log, WIR Log, SOR Log and NCR Log")
+const RL_BLOCK = [['client', 'CLIENT'], ['consultant', 'CONSULTANT'], ['mainContractor', 'MAIN CONTRACTOR'], ['mepContractor', 'MEP CONTRACTOR']];
+const rlBlock = kind => RL_BLOCK;
 // the project bar of the MIR log sheets starts with the project number ("P120 - ..."), as the sample; the Summary does not
 const rlBar = (kind, p, title) => { const no = String((p && p.no) || '').trim(), t = String(title || ''); return kind === 'mir' && no && !t.toUpperCase().startsWith(no.toUpperCase() + ' -') ? `${no} - ${t}` : t; };
 const RL_PART = 400;          // rows kept in one stored part

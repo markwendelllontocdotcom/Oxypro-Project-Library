@@ -210,6 +210,21 @@ def neutral_mir(files):
         files[n] = d.encode()
     return files
 
+# ---- WIR, NCR and SOR (user, 10 Dec 2026: "only Client, Consultant, Main Contractor and Subcontractor ... the MEP Consultant details
+# to be omitted"): the block has four rows as in the MIR sample. MAIN CONTRACTOR and MEP CONTRACTOR move up one row; row 6 stays, empty.
+def block4(files, last):
+    for k in range(2, last + 1):
+        n = 'xl/worksheets/sheet%d.xml' % k; t = files[n].decode()
+        def get(ref):
+            m = re.search(r'<c r="%s" s="(\d+)" t="s"><v>(\d+)</v></c>' % ref, t); assert m, (n, ref); return m
+        a5, a6, c6 = get('A5').group(2), get('A6').group(2), get('C6').group(2)
+        def put(ref, v):
+            nonlocal t
+            m = get(ref); t = t[:m.start()] + ('<c r="%s" s="%s" t="s"><v>%s</v></c>' % (ref, m.group(1), v) if v is not None else '<c r="%s" s="%s"/>' % (ref, m.group(1))) + t[m.end():]
+        put('A4', a5); put('A5', a6); put('A6', None); put('C5', c6); put('C6', None)
+        files[n] = t.encode()
+    return files
+
 def prep(src, kind):
     zin = zipfile.ZipFile(src); out = os.path.join(here, 'build', 'rlog', kind + '.xlsx')
     files = {it.filename: zin.read(it.filename) for it in zin.infolist() if it.filename != 'xl/calcChain.xml'}
@@ -225,9 +240,11 @@ def prep(src, kind):
     # MIR until 10 Dec 2026: rev_no and drop_cols (columns E and F out of the old standard). The sample of 10 Dec has its own columns.
     if kind == 'mir': files = neutral_mir(files)
     if kind in ('ncr', 'sor'): files = neutral_nc(files, kind)
+    if kind == 'wir': files = block4(files, 9)
+    if kind in ('ncr', 'sor'): files = block4(files, 10)
     zout = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9)
     for n in order:
-        zi = zipfile.ZipInfo(n, date_time=(2026, 12, 10, 0, 0, 0) if kind == 'mir' else (2026, 11, 25, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
+        zi = zipfile.ZipInfo(n, date_time=(2026, 12, 10, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
         zout.writestr(zi, files[n], compresslevel=9)
     zout.close(); print(out, os.path.getsize(out) // 1024, 'KB')
 for k, f in zip(['wir', 'mir', 'ncr', 'sor'], sys.argv[1:5]):

@@ -145,6 +145,7 @@ function rlNcHeadHTML(disc, title2, c, dateCell) {
   const proj = e ? `<input class="ms-in ms-in-proj" data-rl-bl="title" value="${esc(log.block.title)}" aria-label="Project" maxlength="400">` : esc(log.block.title);
   const legend = i => { const [k, t] = K.legend[i]; return `<td class="t-code st-${k}">${k}</td><td colspan="2" class="t-desc">${esc(t)}</td>`; };
   const block = i => {
+    if (!RL_BLOCK[i]) return `<td colspan="2" class="t-lab"></td><td colspan="2" class="t-val"></td>`;
     const [k, label] = RL_BLOCK[i];
     return `<td colspan="2" class="t-lab">${label}</td><td colspan="2" class="t-val">${e ? `<span class="t-ed">:<input class="ms-in" data-rl-bl="${k}" value="${esc(log.block[k])}" aria-label="${label}" maxlength="400"></span>` : ': ' + esc(log.block[k])}</td>`;
   };
@@ -194,6 +195,7 @@ function rlHeadHTML(disc, title2, c, dateCell) {
   const proj = e ? `<input class="ms-in ms-in-proj" data-rl-bl="title" value="${esc(log.block.title)}" aria-label="Project" maxlength="400">` : esc(log.block.title);
   const legend = i => { const [k, t] = MS_LEGEND[i]; return `<td class="t-code st-${msCls(k)}">${k}</td><td colspan="2" class="t-desc">${t}</td>`; };
   const block = i => {
+    if (!RL_BLOCK[i]) return `<td colspan="2" class="t-lab"></td><td colspan="${rlNC() - 10}" class="t-val"></td>`;
     const [k, label] = RL_BLOCK[i];
     return `<td colspan="2" class="t-lab">${label}</td><td colspan="${rlNC() - 10}" class="t-val">${e ? `<span class="t-ed">:<input class="ms-in" data-rl-bl="${k}" value="${esc(log.block[k])}" aria-label="${label}" maxlength="400"></span>` : ': ' + esc(log.block[k])}</td>`;
   };

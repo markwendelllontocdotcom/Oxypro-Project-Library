@@ -637,7 +637,7 @@ a.btn[aria-disabled]{opacity:.6;cursor:progress}
 <footer class="foot">
   <div class="band-in">
     Developed by Mark Lontoc | Dubai, United Arab Emirates | © 2026 MLWorks. All rights reserved.<br>
-    <span id="version">Version 1.21.0 (10 Dec 2026)</span> · <button type="button" class="linkbtn" id="foot-about" aria-haspopup="dialog">About this app</button>
+    <span id="version">Version 1.22.0 (10 Dec 2026)</span> · <button type="button" class="linkbtn" id="foot-about" aria-haspopup="dialog">About this app</button>
   </div>
 </footer>
 
@@ -701,7 +701,7 @@ const LIBS = {
 };
 const EMIRATES = { DXB: 'Dubai', AUH: 'Abu Dhabi', SHJ: 'Sharjah', AJM: 'Ajman', RAK: 'Ras Al Khaimah', FUJ: 'Fujairah', UAQ: 'Umm Al Quwain' };
 const SLOT_NAMES = ['Main photo', 'Photo 2', 'Photo 3', 'Photo 4', 'Photo 5'];
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.22.0';
 const APP_DATE = '10 Dec 2026';   // shown in the footer and in About
 /* which edition runs: Claude (shared database) or the GitHub edition (static website, see runtime.js) */
 const GH = window.__OPL_EDITION === 'github';
@@ -3349,6 +3349,7 @@ function bindView() {
 }
 /* ---------- About ---------- */
 const ABOUT_CHANGES = [
+  ['1.22.0', '10 Dec 2026', 'MSRA Log, WIR Log, NCR Log and SOR Log: the project block names the Client, the Consultant, the Main Contractor and the MEP Contractor only. The MEP Consultant row is taken out, as in the MIR Log.'],
   ['1.21.0', '10 Dec 2026', 'MIR Log to the new standard: LPO/PO No. and Delivery Note No. in place of the Planned Submission Date, a logo box each for Client, Consultant, Main Contractor and Subcontractor, the project number in the project bar and 200 rows ready in the Excel file. Applies to every project, saved logs included.'],
   ['1.20.1', '25 Nov 2026', 'NCR Log and SOR Log: the Client and the Consultant logo have a clear space between them, on the page and in the Excel file.'],
   ['1.20.0', '25 Nov 2026', 'New under QA/QC: NCR Log and SOR Log for every project, made from the standard workbooks (Summary, eight discipline logs with HSE, Transmittal Sheet, hidden guide sheets). Save as Excel gives the standard workbook filled in.'],

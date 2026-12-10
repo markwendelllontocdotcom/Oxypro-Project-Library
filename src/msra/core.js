@@ -69,20 +69,22 @@ function msDefaultBlock(p) {
     { label: 'PROJECT', value: project },
     { label: 'CLIENT', value: msUp(real(p.client)) },
     { label: 'CONSULTANT', value: msUp(real(p.leadConsultant) || real(p.mepConsultant)) },
-    { label: 'MEP CONSULTANT', value: msUp(real(p.mepConsultant)) },
     { label: 'MAIN CONTRACTOR', value: msUp(real(p.mainContractor)) },
     { label: 'MEP CONTRACTOR', value: 'OXYPRO ELECTROMECHANICAL WORK LLC' }
   ];
 }
 function msNewLog(p, how) {
-  return { no: p.no, v: 1, rev: '00', block: msDefaultBlock(p), items: how === 'empty' ? [] : msStandardItems(), msl: null, start: how, createdAt: new Date().toISOString(), updatedAt: '' };
+  return { no: p.no, v: 1, bv: 2, rev: '00', block: msDefaultBlock(p), items: how === 'empty' ? [] : msStandardItems(), msl: null, start: how, createdAt: new Date().toISOString(), updatedAt: '' };
 }
 // cleans a log read from the library or from a saved file
 function msClean(x, p) {
   const s = v => String(v == null ? '' : v).slice(0, 2000);
-  const log = { no: p.no, v: 1, rev: s(x.rev || '00').slice(0, 10), start: s(x.start).slice(0, 20), createdAt: s(x.createdAt), updatedAt: s(x.updatedAt), updatedBy: s(x.updatedBy).slice(0, 120) };
+  const log = { no: p.no, v: 1, bv: 2, rev: s(x.rev || '00').slice(0, 10), start: s(x.start).slice(0, 20), createdAt: s(x.createdAt), updatedAt: s(x.updatedAt), updatedBy: s(x.updatedBy).slice(0, 120) };
   log.block = Array.isArray(x.block) && x.block.length ? x.block.slice(0, MS_BLOCK_MAX).map(r => ({ label: s(r && r.label).slice(0, 60), value: s(r && r.value).slice(0, 400) })) : msDefaultBlock(p);
   log.block.forEach(r => { if (r.label.trim().toUpperCase() === 'CONTRACTOR') r.label = 'MAIN CONTRACTOR'; });   // the 1.17.0 format's name for it
+  // 10 Dec 2026 (user): the block names the Client, the Consultant, the Main Contractor and the MEP Contractor only. A log saved before
+  // that (no bv) loses its MEP CONSULTANT row once, when opened; a row added by hand afterwards stays.
+  if (!(x.bv >= 2)) log.block = log.block.filter(r => r.label.trim().toUpperCase() !== 'MEP CONSULTANT');
   log.items = (Array.isArray(x.items) ? x.items : []).filter(it => it && MS_CODES.includes(it.d)).slice(0, 1500).map(it => ({
     id: s(it.id).slice(0, 24) || msId(), d: it.d, s: it.s === 'T' ? 'T' : 'I', b: s(it.b).slice(0, 80), t: s(it.t).slice(0, 400), ref: s(it.ref).slice(0, 120), rev: s(it.rev).slice(0, 10),
     plan: msIso(it.plan), sub: msIso(it.sub), ret: msIso(it.ret), st: msStatus(it.st), fin: msStatus(it.fin), rem: s(it.rem).slice(0, 400),
