@@ -40,7 +40,10 @@ const rlCodes = kind => rlDiscs(kind).map(d => d.code);
 // the block of every log: Client, Consultant, Main Contractor and the MEP Contractor (the Subcontractor). No MEP CONSULTANT row
 // (user, 10 Dec 2026: first the MIR sample, then "apply this to MSRA Log, WIR Log, SOR Log and NCR Log")
 const RL_BLOCK = [['client', 'CLIENT'], ['consultant', 'CONSULTANT'], ['mainContractor', 'MAIN CONTRACTOR'], ['mepContractor', 'MEP CONTRACTOR']];
-const rlBlock = kind => RL_BLOCK;
+// CONSULTANT is the MEP consultant (the lead consultant when the project has one consultancy for everything). LEAD CONSULTANT is an
+// optional fifth row under it, added per log when a project has a separate lead consultant (user, 10 Dec 2026).
+const RL_BLOCK_LEAD = [RL_BLOCK[0], RL_BLOCK[1], ['leadConsultant', 'LEAD CONSULTANT'], RL_BLOCK[2], RL_BLOCK[3]];
+const rlBlock = log => log && log.lead ? RL_BLOCK_LEAD : RL_BLOCK;
 // the project bar of the MIR log sheets starts with the project number ("P120 - ..."), as the sample; the Summary does not
 const rlBar = (kind, p, title) => { const no = String((p && p.no) || '').trim(), t = String(title || ''); return kind === 'mir' && no && !t.toUpperCase().startsWith(no.toUpperCase() + ' -') ? `${no} - ${t}` : t; };
 const RL_PART = 400;          // rows kept in one stored part
@@ -53,7 +56,7 @@ const rlBlankItem = (d, ref, kind) => rlIsNc(kind)
   : { id: msId(), d, ref: ref || '', rev: '0', lvl: '', loc: '', desc: '', plan: '', sub: '', ret: '', st: '', fin: '', rem: '' };
 function rlDefaultBlock(p) {
   const b = msDefaultBlock(p || {}), get = re => { const r = b.find(x => re.test(x.label)); return r ? r.value : ''; };
-  return { title: b[0] ? b[0].value : msUp(p && p.name), client: get(/^CLIENT$/i), consultant: get(/^CONSULTANT$/i), mepConsultant: get(/^MEP CONSULTANT$/i),
+  return { title: b[0] ? b[0].value : msUp(p && p.name), client: get(/^CLIENT$/i), consultant: get(/^CONSULTANT$/i), leadConsultant: msParty(p && p.leadConsultant),
     mainContractor: get(/^(MAIN )?CONTRACTOR$/i), mepContractor: get(/^MEP CONTRACTOR$/i) || 'OXYPRO ELECTROMECHANICAL WORK LLC' };
 }
 const rlDefaultPat = (kind, p) => RL_KIND[kind].pat.replace('{CODE}', msUp((p && (p.code || p.no)) || 'PRJ'));
@@ -61,7 +64,8 @@ function rlNewLog(kind, p) { const log = { kind, v: 1, rev: '00', pat: rlDefault
 function rlClean(kind, x, p) {
   const s = v => String(v == null ? '' : v), d0 = rlDefaultBlock(p), b = (x && x.block) || {}, nc = rlIsNc(kind), codes = rlCodes(kind);
   const block = { title: s(b.title != null ? b.title : d0.title).slice(0, 400) };
-  for (const [k] of RL_BLOCK) block[k] = s(b[k] != null ? b[k] : d0[k]).slice(0, 400);
+  for (const [k] of RL_BLOCK_LEAD) block[k] = s(b[k] != null ? b[k] : d0[k]).slice(0, 400);
+  if (x && !(x.cv >= 2)) block.consultant = msConsultantFix(block.consultant, p);      // a log saved before 10 Dec 2026: see msConsultantFix
   const items = (Array.isArray(x && x.items) ? x.items : []).filter(it => it && codes.includes(it.d)).map(it => nc
     ? { id: s(it.id) || msId(), d: it.d, ref: s(it.ref).slice(0, 120), rev: s(it.rev).slice(0, 10), desc: s(it.desc).slice(0, 600),
         rec: msIso(it.rec), close: msIso(it.close), resp: msIso(it.resp), st: rlNcStatus(it.st), fin: rlNcStatus(it.fin), rem: s(it.rem).slice(0, 400) }
@@ -70,6 +74,7 @@ function rlClean(kind, x, p) {
         plan: msIso(it.plan), sub: msIso(it.sub), ret: msIso(it.ret), st: msStatus(it.st), fin: msStatus(it.fin), rem: s(it.rem).slice(0, 400) });
   const log = { kind, v: 1, rev: s((x && x.rev) || '00').slice(0, 10), pat: s((x && x.pat) || rlDefaultPat(kind, p)).slice(0, 80), block, items,
     updatedAt: (x && x.updatedAt) || '', createdAt: (x && x.createdAt) || '' };
+  if (x && x.lead) log.lead = true;      // the optional LEAD CONSULTANT row is shown
   if (nc) { const a = parseInt(x && x.allow, 10); log.allow = a >= 0 && a <= 365 ? a : RL_NC_ALLOW; }
   return log;
 }

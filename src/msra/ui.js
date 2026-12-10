@@ -145,7 +145,7 @@ function msHeadHTML(title, c) {
     <th class="t-sh">CODE</th>${MS_COUNTED.map(k => `<td class="t-sh st-${msCls(k)}">${k}</td>`).join('')}<th class="t-sh">TOTAL</th></tr>`);
   rows.push(`<tr><th class="t-sh">Total</th>${MS_COUNTED.map(k => `<td class="t-sh" data-cnt="${k}">${c[k]}</td>`).join('')}<td class="t-sh" data-cnt="sub">${c.sub}</td></tr>`);
   return `<table class="ms-top" style="width:${MS_COLS.reduce((a, [, w]) => a + w, 0)}px"><colgroup>${MS_COLS.map(([, w]) => `<col style="width:${w}px">`).join('')}</colgroup><tbody>${rows.join('')}</tbody></table>
-    ${e ? `<div class="ms-bl-add">${log.block.length < MS_BLOCK_MAX && head.rows.length < 6 ? '<button type="button" class="btn btn-ghost btn-sm" data-ms-act="bl-add">+ Add row</button>' : ''}<button type="button" class="btn btn-ghost btn-sm" data-ms-act="bl-reset" title="Fill the project bar and the block again from the library's project details">Refill from the library</button><label class="ms-rev">Log revision <input class="ms-in" data-ms-rev value="${esc(log.rev)}" maxlength="10" aria-label="Log revision"></label></div>` : ''}`;
+    ${e ? `<div class="ms-bl-add">${log.block.length < MS_BLOCK_MAX && head.rows.length < 6 ? '<button type="button" class="btn btn-ghost btn-sm" data-ms-act="bl-add">+ Add row</button>' + (log.block.some(r => r.label.trim().toUpperCase() === 'LEAD CONSULTANT') ? '' : '<button type="button" class="btn btn-ghost btn-sm" data-ms-act="bl-lead" title="For a project with a separate lead consultant: adds a LEAD CONSULTANT row under CONSULTANT">+ Lead Consultant row</button>') : ''}<button type="button" class="btn btn-ghost btn-sm" data-ms-act="bl-reset" title="Fill the project bar and the block again from the library's project details">Refill from the library</button><label class="ms-rev">Log revision <input class="ms-in" data-ms-rev value="${esc(log.rev)}" maxlength="10" aria-label="Log revision"></label></div>` : ''}`;
 }
 const msCls = k => k === 'n/a' ? 'na' : k;
 const MS_ICON = {
@@ -321,6 +321,11 @@ async function msOnClick(e) {
     case 'fill': return msFillDates();
     case 'load-remote': if (MSV.remote) { msLoad(MSV.remote); renderMs(); } return;
     case 'bl-add': if (log.block.length < MS_BLOCK_MAX) { log.block.push({ label: '', value: '' }); msSetDirty(); msRenderBody(); const ins = document.querySelectorAll('#ms-body [data-bl][data-f="label"]'); if (ins.length) ins[ins.length - 1].focus(); } return;
+    case 'bl-lead': if (log.block.length < MS_BLOCK_MAX) {     // optional (user, 10 Dec 2026); the name comes from the library
+      const i = log.block.findIndex(r => r.label.trim().toUpperCase() === 'CONSULTANT');
+      log.block.splice(i >= 0 ? i + 1 : log.block.length, 0, { label: 'LEAD CONSULTANT', value: msParty(msProj().leadConsultant) });
+      msSetDirty(); msRenderBody(); toast('LEAD CONSULTANT row added under CONSULTANT');
+    } return;
     case 'bl-rm': if (log.block.length > 1) { log.block.splice(+b.dataset.i, 1); msSetDirty(); msRenderBody(); } return;
     case 'bl-reset': log.block = msDefaultBlock(msProj()); msSetDirty(); msRenderBody(); toast('Project block filled from the library'); return;
     case 'add': { const it = msAddItem(MSV.tab, b.dataset.st); msRenderBody(); const ta = document.querySelector(`#ms-body tr[data-id="${it.id}"] textarea[data-k="t"]`); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'nearest' }); } return; }

@@ -145,8 +145,8 @@ function rlNcHeadHTML(disc, title2, c, dateCell) {
   const proj = e ? `<input class="ms-in ms-in-proj" data-rl-bl="title" value="${esc(log.block.title)}" aria-label="Project" maxlength="400">` : esc(log.block.title);
   const legend = i => { const [k, t] = K.legend[i]; return `<td class="t-code st-${k}">${k}</td><td colspan="2" class="t-desc">${esc(t)}</td>`; };
   const block = i => {
-    if (!RL_BLOCK[i]) return `<td colspan="2" class="t-lab"></td><td colspan="2" class="t-val"></td>`;
-    const [k, label] = RL_BLOCK[i];
+    const B = rlBlock(log); if (!B[i]) return `<td colspan="2" class="t-lab"></td><td colspan="2" class="t-val"></td>`;
+    const [k, label] = B[i];
     return `<td colspan="2" class="t-lab">${label}</td><td colspan="2" class="t-val">${e ? `<span class="t-ed">:<input class="ms-in" data-rl-bl="${k}" value="${esc(log.block[k])}" aria-label="${label}" maxlength="400"></span>` : ': ' + esc(log.block[k])}</td>`;
   };
   const logo = k => { const lg = names[k] && logoOf(names[k]); return lg ? `<img src="${esc(logoUrl(lg.id))}" alt="${esc(names[k])} logo">` : ''; };
@@ -165,7 +165,7 @@ function rlNcHeadHTML(disc, title2, c, dateCell) {
 // the head of an MIR sheet, as rows 1 to 10 of the workbook (sample of 10 Dec 2026): the project bar with the project number, four block
 // rows, a logo box each for Client, Consultant, Main Contractor and Subcontractor, STATUS / TOTAL in front of the counters
 function rlMirHeadHTML(disc, title2, c, dateCell) {
-  const log = RLV.log, e = RLV.mode === 'edit', p = rlProj(), names = msLogoNames(p), B = rlBlock('mir');
+  const log = RLV.log, e = RLV.mode === 'edit', p = rlProj(), names = msLogoNames(p), B = rlBlock(log);
   const bar = rlBar('mir', p, log.block.title), pre = bar.slice(0, bar.length - log.block.title.length);
   const proj = e ? `<span class="rl-bar-ed">${pre ? `<span>${esc(pre)}</span>` : ''}<input class="ms-in ms-in-proj" data-rl-bl="title" value="${esc(log.block.title)}" aria-label="Project" maxlength="400"></span>` : esc(bar);
   const legend = i => { const [k, t] = MS_LEGEND[i]; return `<td class="t-code st-${msCls(k)}">${k}</td><td class="t-desc">${t}</td>`; };
@@ -195,8 +195,8 @@ function rlHeadHTML(disc, title2, c, dateCell) {
   const proj = e ? `<input class="ms-in ms-in-proj" data-rl-bl="title" value="${esc(log.block.title)}" aria-label="Project" maxlength="400">` : esc(log.block.title);
   const legend = i => { const [k, t] = MS_LEGEND[i]; return `<td class="t-code st-${msCls(k)}">${k}</td><td colspan="2" class="t-desc">${t}</td>`; };
   const block = i => {
-    if (!RL_BLOCK[i]) return `<td colspan="2" class="t-lab"></td><td colspan="${rlNC() - 10}" class="t-val"></td>`;
-    const [k, label] = RL_BLOCK[i];
+    const B = rlBlock(log); if (!B[i]) return `<td colspan="2" class="t-lab"></td><td colspan="${rlNC() - 10}" class="t-val"></td>`;
+    const [k, label] = B[i];
     return `<td colspan="2" class="t-lab">${label}</td><td colspan="${rlNC() - 10}" class="t-val">${e ? `<span class="t-ed">:<input class="ms-in" data-rl-bl="${k}" value="${esc(log.block[k])}" aria-label="${label}" maxlength="400"></span>` : ': ' + esc(log.block[k])}</td>`;
   };
   const logo = k => { const lg = names[k] && logoOf(names[k]); return lg ? `<img src="${esc(logoUrl(lg.id))}" alt="${esc(names[k])} logo">` : ''; };
@@ -290,7 +290,7 @@ function rlSheetHTML(code) {
   const pager = pages > 1 ? `<div class="rl-pager" role="group" aria-label="Rows"><button type="button" class="btn btn-sm" data-rl-act="pg" data-pg="0"${RLV.pg ? '' : ' disabled'}>First</button><button type="button" class="btn btn-sm" data-rl-act="pg" data-pg="${RLV.pg - 1}"${RLV.pg ? '' : ' disabled'}>Previous</button><span>Rows ${from + 1} to ${from + shown.length} of ${list.length}</span><button type="button" class="btn btn-sm" data-rl-act="pg" data-pg="${RLV.pg + 1}"${RLV.pg < pages - 1 ? '' : ' disabled'}>Next</button><button type="button" class="btn btn-sm" data-rl-act="pg" data-pg="${pages - 1}"${RLV.pg < pages - 1 ? '' : ' disabled'}>Last</button></div>` : '';
   return `${pager}<div class="ms-scroll"><div class="ms-paper">
     ${rlHeadHTML(K.nc ? K.title + ' - ' + d.head : d.head, K.title + ' LOG', c, esc(msFmtLong(msFromDay(msToday()))))}
-    ${e ? `<div class="ms-bl-add rl-tools"><label class="ms-rev rl-pat">Reference numbering <input class="ms-in" data-rl-pat value="${esc(log.pat)}" maxlength="80" aria-label="Reference numbering" title="{DISC} is the discipline code of the sheet and {NNNN} the running number"></label>${K.nc ? `<label class="ms-rev" title="Days from the Received Date to the Target Close-out Date (cell J3 of the Summary sheet)">Close-out allowance (days) <input class="ms-in" type="number" min="0" max="365" step="1" data-rl-allow value="${rlAllow()}" aria-label="Target close-out allowance in days"></label>` : ''}<label class="ms-rev">Log revision <input class="ms-in" data-rl-rev value="${esc(log.rev)}" maxlength="10" aria-label="Log revision"></label><button type="button" class="btn btn-ghost btn-sm" data-rl-act="bl-reset" title="Fill the project bar and the block again from the library's project details">Refill from the library</button></div>` : ''}
+    ${e ? `<div class="ms-bl-add rl-tools"><label class="ms-rev rl-pat">Reference numbering <input class="ms-in" data-rl-pat value="${esc(log.pat)}" maxlength="80" aria-label="Reference numbering" title="{DISC} is the discipline code of the sheet and {NNNN} the running number"></label>${K.nc ? `<label class="ms-rev" title="Days from the Received Date to the Target Close-out Date (cell J3 of the Summary sheet)">Close-out allowance (days) <input class="ms-in" type="number" min="0" max="365" step="1" data-rl-allow value="${rlAllow()}" aria-label="Target close-out allowance in days"></label>` : ''}<label class="ms-rev">Log revision <input class="ms-in" data-rl-rev value="${esc(log.rev)}" maxlength="10" aria-label="Log revision"></label><button type="button" class="btn btn-ghost btn-sm" data-rl-act="lead" aria-pressed="${log.lead ? 'true' : 'false'}" title="${log.lead ? 'Take the LEAD CONSULTANT row out of the block again' : 'For a project with a separate lead consultant: adds a LEAD CONSULTANT row under CONSULTANT, on the page and in the Excel file'}">${log.lead ? 'Remove Lead Consultant row' : '+ Lead Consultant row'}</button><button type="button" class="btn btn-ghost btn-sm" data-rl-act="bl-reset" title="Fill the project bar and the block again from the library's project details">Refill from the library</button></div>` : ''}
     <table class="ms-log rl-log" data-code="${code}">${rlColsHTML(e ? [132] : null)}${rlTheadHTML(e)}
       <tbody>${shown.map((it, i) => rlRowHTML(it, from + i + 1, from + i, list)).join('')}
       ${!list.length && !e ? `<tr class="ms-none"><td colspan="${rlNC()}">No ${K.items} in this log yet. Switch to Edit to add them.</td></tr>` : ''}
@@ -423,6 +423,11 @@ async function rlOnClick(e) {
     case 'save': return rlSave();
     case 'save-xlsx': return rlRun(b, 'Preparing the Excel file…', rlSaveXlsx);
     case 'load-remote': if (RLV.remote) { rlLoad(RLV.remote); renderRl(); } return;
+    case 'lead': {       // the optional LEAD CONSULTANT row; its text comes from the library when the row is empty
+      log.lead = !log.lead; if (!log.lead) delete log.lead;
+      else if (!String(log.block.leadConsultant || '').trim()) log.block.leadConsultant = rlDefaultBlock(rlProj()).leadConsultant;
+      rlSetDirty(); rlRenderBody(); toast(log.lead ? 'LEAD CONSULTANT row added under CONSULTANT' : 'LEAD CONSULTANT row removed'); return;
+    }
     case 'bl-reset': log.block = rlDefaultBlock(rlProj()); rlSetDirty(); rlRenderBody(); toast('Project bar and block filled from the library'); return;
     case 'add': return focusRow(rlAddItem(RLV.tab), rlLL() ? '[data-k="lvl"]' : '[data-k="desc"]');
     case 'dup': { const src = rlFind(tr.dataset.id); if (src && rlItemsOf(log, src.d).length < RL_MAX) focusRow(rlAddItem(src.d, src), rlLL() ? '[data-k="lvl"]' : '[data-k="desc"]'); return; }
@@ -459,7 +464,7 @@ async function rlSave() {
   try {
     const P = DB.collection(rlCol('logparts'));
     for (let i = 0; i < parts.length; i++) await P.doc(no + '_' + i).set(JSON.parse(JSON.stringify({ no, i, at: now, items: parts[i] })));
-    await DB.collection(rlCol('logs')).doc(no).set(JSON.parse(JSON.stringify({ no, kind: RLV.kind, v: 1, rev: log.rev, pat: log.pat, block: log.block, ...(rlNc() ? { allow: rlAllow() } : {}), parts: parts.length, n: log.items.length, updatedAt: now, createdAt: log.createdAt || now })));
+    await DB.collection(rlCol('logs')).doc(no).set(JSON.parse(JSON.stringify({ no, kind: RLV.kind, v: 1, rev: log.rev, pat: log.pat, block: log.block, cv: 2, ...(log.lead ? { lead: true } : {}), ...(rlNc() ? { allow: rlAllow() } : {}), parts: parts.length, n: log.items.length, updatedAt: now, createdAt: log.createdAt || now })));
     for (let i = parts.length; i < RLV.parts; i++) { try { await P.doc(no + '_' + i).delete(); } catch (e) { /* an unused part left behind */ } }
     log.updatedAt = now; log.createdAt = log.createdAt || now; RLV.parts = parts.length;
     await DB.collection(rlCol('logmeta')).doc(no).set({ no, n: log.items.length, updatedAt: now });
@@ -488,7 +493,7 @@ async function rlSaveXlsx() {
   const lg = await msLogos(p), logos = {};
   for (const k of ['client', 'consultant', 'contractor']) logos[k] = lg[k] ? { b64: lg[k].data.split(',')[1], w: lg[k].w, h: lg[k].h } : null;
   const sheets = {}; for (const d of rlCodes(kind)) sheets[d] = rlItemsOf(log, d);
-  const u8 = await rlFillTemplate(window.JSZip, tpl, { kind, title: log.block.title, bar: rlBar(kind, rlProj(), log.block.title), block: log.block, sheets, logos, allow: log.allow });
+  const u8 = await rlFillTemplate(window.JSZip, tpl, { kind, lead: !!log.lead, title: log.block.title, bar: rlBar(kind, rlProj(), log.block.title), block: log.block, sheets, logos, allow: log.allow });
   await saveFile(rlFileBase() + '.xlsx', new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
 }
 

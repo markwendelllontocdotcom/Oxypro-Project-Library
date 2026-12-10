@@ -59,6 +59,11 @@ const msBlankItem = (d, s, t, m) => ({ id: msId(), d, s, b: '', t: t || '', ref:
 // x: the item's place in the standard, so a planner's MSL can be linked to it later
 function msStandardItems() { return MS_STD.items.map(([d, s, t], x) => ({ ...msBlankItem(d, s, t, []), x })); }
 function msUp(v) { return String(v || '').replace(/^m\/s\.?\s*/i, '').trim().toUpperCase(); }
+// a company name as the logs print it: no "M/s", nothing for n/a, capitals
+const msParty = v => { const t = String(v || '').replace(/^m\/s\.?\s*/i, '').trim(); return /^(n\/?a|not applicable|-|–)$/i.test(t) ? '' : msUp(t); };
+// logs saved before 10 Dec 2026 named the lead consultant first: where that name was left as it came from the library and the project has a
+// different MEP consultant, the MEP consultant takes its place (once; a name typed by hand stays)
+const msConsultantFix = (v, p) => { const lead = msParty(p && p.leadConsultant), mep = msParty(p && p.mepConsultant); return mep && lead && mep !== lead && String(v || '').trim().toUpperCase() === lead ? mep : v; };
 function msDefaultBlock(p) {
   const real = v => { const t = String(v || '').replace(/^m\/s\.?\s*/i, '').trim(); return /^(n\/?a|not applicable|-|–)$/i.test(t) ? '' : t; };
   let project = msUp(p.name || p.no);
@@ -68,23 +73,26 @@ function msDefaultBlock(p) {
   return [
     { label: 'PROJECT', value: project },
     { label: 'CLIENT', value: msUp(real(p.client)) },
-    { label: 'CONSULTANT', value: msUp(real(p.leadConsultant) || real(p.mepConsultant)) },
+    // the consultant of an MEP log is the MEP consultant; a project with one consultancy for everything has only the lead consultant
+    // (user, 10 Dec 2026). LEAD CONSULTANT is an optional extra row.
+    { label: 'CONSULTANT', value: msUp(real(p.mepConsultant) || real(p.leadConsultant)) },
     { label: 'MAIN CONTRACTOR', value: msUp(real(p.mainContractor)) },
     { label: 'MEP CONTRACTOR', value: 'OXYPRO ELECTROMECHANICAL WORK LLC' }
   ];
 }
 function msNewLog(p, how) {
-  return { no: p.no, v: 1, bv: 2, rev: '00', block: msDefaultBlock(p), items: how === 'empty' ? [] : msStandardItems(), msl: null, start: how, createdAt: new Date().toISOString(), updatedAt: '' };
+  return { no: p.no, v: 1, bv: 3, rev: '00', block: msDefaultBlock(p), items: how === 'empty' ? [] : msStandardItems(), msl: null, start: how, createdAt: new Date().toISOString(), updatedAt: '' };
 }
 // cleans a log read from the library or from a saved file
 function msClean(x, p) {
   const s = v => String(v == null ? '' : v).slice(0, 2000);
-  const log = { no: p.no, v: 1, bv: 2, rev: s(x.rev || '00').slice(0, 10), start: s(x.start).slice(0, 20), createdAt: s(x.createdAt), updatedAt: s(x.updatedAt), updatedBy: s(x.updatedBy).slice(0, 120) };
+  const log = { no: p.no, v: 1, bv: 3, rev: s(x.rev || '00').slice(0, 10), start: s(x.start).slice(0, 20), createdAt: s(x.createdAt), updatedAt: s(x.updatedAt), updatedBy: s(x.updatedBy).slice(0, 120) };
   log.block = Array.isArray(x.block) && x.block.length ? x.block.slice(0, MS_BLOCK_MAX).map(r => ({ label: s(r && r.label).slice(0, 60), value: s(r && r.value).slice(0, 400) })) : msDefaultBlock(p);
   log.block.forEach(r => { if (r.label.trim().toUpperCase() === 'CONTRACTOR') r.label = 'MAIN CONTRACTOR'; });   // the 1.17.0 format's name for it
   // 10 Dec 2026 (user): the block names the Client, the Consultant, the Main Contractor and the MEP Contractor only. A log saved before
   // that (no bv) loses its MEP CONSULTANT row once, when opened; a row added by hand afterwards stays.
   if (!(x.bv >= 2)) log.block = log.block.filter(r => r.label.trim().toUpperCase() !== 'MEP CONSULTANT');
+  if (!(x.bv >= 3)) log.block.forEach(r => { if (r.label.trim().toUpperCase() === 'CONSULTANT') r.value = msConsultantFix(r.value, p); });
   log.items = (Array.isArray(x.items) ? x.items : []).filter(it => it && MS_CODES.includes(it.d)).slice(0, 1500).map(it => ({
     id: s(it.id).slice(0, 24) || msId(), d: it.d, s: it.s === 'T' ? 'T' : 'I', b: s(it.b).slice(0, 80), t: s(it.t).slice(0, 400), ref: s(it.ref).slice(0, 120), rev: s(it.rev).slice(0, 10),
     plan: msIso(it.plan), sub: msIso(it.sub), ret: msIso(it.ret), st: msStatus(it.st), fin: msStatus(it.fin), rem: s(it.rem).slice(0, 400),
@@ -109,7 +117,7 @@ const msProjTitle = log => (log.block.find(r => /^project$/i.test(String(r.label
 function msFmtSlash(iso) { const m = msIso(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${+m[3]}/${MS_MON[+m[2] - 1]}/${m[1].slice(2)}` : ''; }
 /* the logo boxes of the sheet head: Client, Consultant (the lead consultant, else the MEP consultant), Main Contractor and the subcontractor, Oxypro */
 const MS_LOGO_BOX = [['client', 'Client'], ['consultant', 'Consultant'], ['contractor', 'Main Contractor'], ['oxy', 'Subcontractor']];
-function msLogoNames(p) { return { client: realName(p.client), consultant: realName(p.leadConsultant) || realName(p.mepConsultant), contractor: realName(p.mainContractor) }; }
+function msLogoNames(p) { return { client: realName(p.client), consultant: realName(p.mepConsultant) || realName(p.leadConsultant), contractor: realName(p.mainContractor) }; }
 async function msLogos(p) {
   const n = msLogoNames(p), out = {};
   for (const k of ['client', 'consultant', 'contractor']) { try { out[k] = n[k] ? await msgLogo(n[k]) : null; } catch (e) { out[k] = null; } }

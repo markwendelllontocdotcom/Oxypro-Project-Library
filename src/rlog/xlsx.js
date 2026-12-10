@@ -95,7 +95,7 @@ function rlLogoAnchor(role, w, h, c0, cw, gap) {
   return { from: `<xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${e(x)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${e(y)}</xdr:rowOff></xdr:from>`, cx: e(W), cy: e(H) };
 }
 const RL_IMG_ROLE = { 'image2.png': 'contractor', 'image3.png': 'client', 'image4.png': 'consultant' };   // image1.png is Oxypro's own logo
-/* model: { kind, title, bar (the project bar of the log sheets when it differs from the title: MIR), block: {client, consultant, mepConsultant, mainContractor, mepContractor}, sheets: {MEC: [items], ...}, allow (NCR / SOR),
+/* model: { kind, lead (true = the optional LEAD CONSULTANT row), title, bar (the project bar of the log sheets when it differs from the title: MIR), block: {client, consultant, leadConsultant, mainContractor, mepContractor}, sheets: {MEC: [items], ...}, allow (NCR / SOR),
             logos: {client, consultant, contractor: {b64, w, h} | null} } -> the workbook as a Uint8Array */
 async function rlFillTemplate(JSZip, tplB64, model) {
   const zip = await JSZip.loadAsync(tplB64, { base64: true }), Y = RL_LAY[model.kind] || RL_LAY.wir;
@@ -109,13 +109,19 @@ async function rlFillTemplate(JSZip, tplB64, model) {
   // Excel works every formula out again when it opens the file; the values written here are for viewers that do not
   const setV = (t, ref, v) => t.replace(new RegExp(`(<c r="${ref}"[^>]*>(?:<f[^>]*>[^<]*</f>|<f[^>]*/>))<v>[^<]*</v>`), `$1<v>${v}</v>`);
   const today = msToday() + 25569, sum = [];
-  const vals = rlBlock(model.kind).map(([k]) => ': ' + (model.block[k] || ''));
+  // the block: four rows, or five with the optional LEAD CONSULTANT row (model.lead); labels and values are written for every row used,
+  // into rows 2 to 6 of the standard (row 6 is empty in the standard)
+  const rowsB = rlBlock(model).map(([k, label]) => [label, ': ' + (model.block[k] || '')]);
   const H = Y.hdr, F = H + 1, codes = rlCodes(model.kind), K = RL_KIND[model.kind], allow = model.allow == null ? RL_NC_ALLOW : model.allow;
   for (let i = 0; i <= Y.logs; i++) {                // the logs, then the Transmittal Sheet
     const name = `xl/worksheets/sheet${i + 2}.xml`; let t = await read(name);
     const cut = t.indexOf(`<row r="${H}"`); if (cut < 0) throw new Error('The standard file is not as expected (sheet head).');
     let head = t.slice(0, cut);
-    vals.forEach((v, j) => { const r = j + 2; head = head.replace(new RegExp(`<c r="C${r}" s="(\\d+)" t="s"><v>\\d+</v></c>`), (m, s) => rlInline('C' + r, s, v)); });
+    rowsB.forEach(([label, v], j) => {
+      const r = j + 2; let n = 0;
+      for (const [col, text] of [['A', label], ['C', v]]) head = head.replace(new RegExp(`<c r="${col}${r}" s="(\\d+)"(?: t="s"><v>\\d+</v></c>|/>)`), (m, s) => { n++; return rlInline(col + r, s, text); });
+      if (n !== 2) throw new Error('The standard file is not as expected (block rows).');
+    });
     t = head + t.slice(cut);
     if (i < Y.logs) {
       const code = codes[i], items = model.sheets[code] || [], n = Math.max(Y.rows, items.length), last = H + n;
