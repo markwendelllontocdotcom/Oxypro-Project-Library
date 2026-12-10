@@ -10,13 +10,16 @@ const rlSerial = iso => { const d = msDay(iso); return d == null ? null : d + 25
 // the height of a log row: 30 points as in the standard, more when the description or the remark needs more lines
 function rlRowHeight(it) {
   const lines = (t, per) => String(t || '').split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / per)), 0);
-  const n = Math.max(lines(it.desc, 78), lines(it.rem, 36), lines(it.loc, 20), lines(it.ref, 21));
+  const n = Math.max(lines(it.desc, 78), lines(it.rem, 36), lines(it.loc, 20), lines(it.ref, 21), lines(it.lpo, 24), lines(it.dn, 24));
   return n <= 2 ? 30 : n * 15;
 }
-// the columns of a log sheet: the WIR workbook has A to N; the MIR workbook has no Level and no Location (user, 21 Nov 2026), so A to L
+// the columns of a log sheet: the WIR workbook has A to N. The MIR workbook (user's sample of 10 Dec 2026) has A to M: no Level, Location or
+// planned date, LPO/PO No. in F and Delivery Note No. in G, 200 rows ready, and a logo box each for Client (E), Consultant (F:G) and
+// Main Contractor (H:I): boxes = role -> [first column counted from 0, the widths of its columns in characters]
 const RL_LAY = {
   wir: { n: 14, last: 'N', ref: 'C', rev: 'D', lvl: 'E', loc: 'F', desc: 'G', plan: 'H', sub: 'I', ret: 'J', rv: 'K', st: 'L', fin: 'M', rem: 'N', logo: 6, hdr: 11, logs: 7, rows: 50, cw: 2 },
-  mir: { n: 12, last: 'L', ref: 'C', rev: 'D', lvl: '', loc: '', desc: 'E', plan: 'F', sub: 'G', ret: 'H', rv: 'I', st: 'J', fin: 'K', rem: 'L', logo: 4, hdr: 11, logs: 7, rows: 50, cw: 2 },
+  mir: { n: 13, last: 'M', ref: 'C', rev: 'D', lvl: '', loc: '', desc: 'E', lpo: 'F', dn: 'G', plan: '', sub: 'H', ret: 'I', rv: 'J', st: 'K', fin: 'L', rem: 'M', hdr: 11, logs: 7, rows: 200,
+    boxes: { client: [4, [70.7109375]], consultant: [5, [20.7109375, 20.7109375]], contractor: [7, [15.7109375, 15.7109375]] } },
   // NCR and SOR: headings in row 10, eight logs, the Main Contractor box three columns wide; the standard has 50 (NCR) and 300 (SOR) rows ready
   ncr: { n: 14, last: 'N', nc: true, logo: 4, hdr: 10, logs: 8, rows: 50, cw: 3, gap: 60 },
   sor: { n: 14, last: 'N', nc: true, logo: 4, hdr: 10, logs: 8, rows: 300, cw: 3, gap: 60 }
@@ -34,7 +37,10 @@ function rlRowXml(r, sn, code, it, st, Y) {
     if (Y.lvl) cell[Y.lvl] = txt(Y.lvl, it.lvl);
     if (Y.loc) cell[Y.loc] = txt(Y.loc, it.loc);
     cell[Y.desc] = txt(Y.desc, it.desc);
-    cell[Y.plan] = num(Y.plan, rlSerial(it.plan)); cell[Y.sub] = num(Y.sub, rlSerial(it.sub)); cell[Y.ret] = num(Y.ret, rlSerial(it.ret));
+    if (Y.lpo) cell[Y.lpo] = txt(Y.lpo, it.lpo);
+    if (Y.dn) cell[Y.dn] = txt(Y.dn, it.dn);
+    if (Y.plan) cell[Y.plan] = num(Y.plan, rlSerial(it.plan));
+    cell[Y.sub] = num(Y.sub, rlSerial(it.sub)); cell[Y.ret] = num(Y.ret, rlSerial(it.ret));
     cell[Y.st] = txt(Y.st, it.st); cell[Y.fin] = txt(Y.fin, it.fin); cell[Y.rem] = txt(Y.rem, it.rem);
   }
   const rv = it ? msReview(it) : '', f = `IF(OR($${Y.sub}${r}="",$${Y.ret}${r}=""),"",$${Y.ret}${r}-$${Y.sub}${r})`;
@@ -66,6 +72,17 @@ const RL_PX = { G: msXPx(70.7109375), H: msXPx(15.7109375), row: 20.1 * 4 / 3 };
 // (G in the WIR workbook, E in the others)
 // gap (NCR and SOR, user's sample of 25 Nov 2026): the Client and the Consultant logo keep that many pixels clear between them
 // and 10 from the edges of the column, so the two never run into each other
+// boxes (MIR): the logo is centred in its own box of one or two columns, at most 232 px wide and 64 px high: the size of the logos in
+// the user's sample, so a wide logo does not fill the whole description column
+function rlLogoBox(role, w, h, boxes) {
+  const [c0, chars] = boxes[role], px = chars.map(msXPx), bw = px.reduce((a, b) => a + b, 0), bh = RL_PX.row * 3, pad = 8;
+  const k = Math.min(1, Math.min(bw - 2 * pad, 232) / w, (bh - 2 * pad) / h), W = w * k, H = h * k;
+  let x = (bw - W) / 2, y = (bh - H) / 2, col = c0, row = 2, i = 0;
+  while (i < px.length - 1 && x >= px[i]) { x -= px[i]; i++; col++; }
+  while (row < 4 && y >= RL_PX.row) { y -= RL_PX.row; row++; }
+  const e = v => Math.round(v * 9525);
+  return { from: `<xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${e(x)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${e(y)}</xdr:rowOff></xdr:from>`, cx: e(W), cy: e(H) };
+}
 function rlLogoAnchor(role, w, h, c0, cw, gap) {
   cw = cw || 2;
   const half = RL_PX.G / 2, sw = gap ? (RL_PX.G - gap - 20) / 2 : 0;
@@ -78,21 +95,21 @@ function rlLogoAnchor(role, w, h, c0, cw, gap) {
   return { from: `<xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${e(x)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${e(y)}</xdr:rowOff></xdr:from>`, cx: e(W), cy: e(H) };
 }
 const RL_IMG_ROLE = { 'image2.png': 'contractor', 'image3.png': 'client', 'image4.png': 'consultant' };   // image1.png is Oxypro's own logo
-/* model: { kind, title, block: {client, consultant, mepConsultant, mainContractor, mepContractor}, sheets: {MEC: [items], ...}, allow (NCR / SOR),
+/* model: { kind, title, bar (the project bar of the log sheets when it differs from the title: MIR), block: {client, consultant, mepConsultant, mainContractor, mepContractor}, sheets: {MEC: [items], ...}, allow (NCR / SOR),
             logos: {client, consultant, contractor: {b64, w, h} | null} } -> the workbook as a Uint8Array */
 async function rlFillTemplate(JSZip, tplB64, model) {
   const zip = await JSZip.loadAsync(tplB64, { base64: true }), Y = RL_LAY[model.kind] || RL_LAY.wir;
   const read = n => zip.file(n).async('string'), once = (t, a, b, what) => { const i = t.indexOf(a); if (i < 0 || t.indexOf(a, i + a.length) >= 0) throw new Error('The standard file is not as expected (' + what + ').'); return t.slice(0, i) + b + t.slice(i + a.length); };
   // the project: one shared text for the bar of every sheet, one for the Summary
   let ss = await read('xl/sharedStrings.xml');
-  ss = once(ss, '<si><t>PROJECT NAME HERE</t></si>', `<si><t xml:space="preserve">${rlXml(model.title)}</t></si>`, 'project name');
+  ss = once(ss, '<si><t>PROJECT NAME HERE</t></si>', `<si><t xml:space="preserve">${rlXml(model.bar || model.title)}</t></si>`, 'project name');
   ss = once(ss, '<si><t xml:space="preserve">PROJECT : </t></si>', `<si><t xml:space="preserve">PROJECT : ${rlXml(model.title)}</t></si>`, 'summary project');
   zip.file('xl/sharedStrings.xml', ss);
   let wbx = await read('xl/workbook.xml');
   // Excel works every formula out again when it opens the file; the values written here are for viewers that do not
   const setV = (t, ref, v) => t.replace(new RegExp(`(<c r="${ref}"[^>]*>(?:<f[^>]*>[^<]*</f>|<f[^>]*/>))<v>[^<]*</v>`), `$1<v>${v}</v>`);
   const today = msToday() + 25569, sum = [];
-  const vals = RL_BLOCK.map(([k]) => ': ' + (model.block[k] || ''));
+  const vals = rlBlock(model.kind).map(([k]) => ': ' + (model.block[k] || ''));
   const H = Y.hdr, F = H + 1, codes = rlCodes(model.kind), K = RL_KIND[model.kind], allow = model.allow == null ? RL_NC_ALLOW : model.allow;
   for (let i = 0; i <= Y.logs; i++) {                // the logs, then the Transmittal Sheet
     const name = `xl/worksheets/sheet${i + 2}.xml`; let t = await read(name);
@@ -110,6 +127,9 @@ async function rlFillTemplate(JSZip, tplB64, model) {
       t = t.replace(/<dimension ref="A1:([A-Z]+)\d+"\/>/, (m, c) => `<dimension ref="A1:${c}${last}"/>`);
       // the lists and colours of the standard reach at least to the last row
       t = t.replace(new RegExp(`sqref="([A-N]${F}:[A-N])(\\d+)"`, 'g'), (m, p, e) => `sqref="${p}${Math.max(+e, last)}"`);
+      // the filter of the headings reaches the last row too
+      t = t.replace(new RegExp(`(<autoFilter ref="A${H}:[A-N])(\\d+)"`), (m, p, e) => +e > H ? `${p}${Math.max(+e, last)}"` : m);
+      wbx = wbx.replace(new RegExp(`(<definedName name="_xlnm\\._FilterDatabase" localSheetId="${i + 1}" hidden="1">${code}!\\$A\\$${H}:\\$[A-N]\\$)(\\d+)`), (m, p, e) => +e > H ? `${p}${Math.max(+e, last)}` : m);
       const cn = rlCounts(items, model.kind, allow), row = Y.nc ? [cn.OPEN, cn.CLOSED, cn.RESUBMIT, cn.UR, cn.sub] : [cn.A, cn.B, cn.C, cn.D, cn.E, cn.UR, cn.sub]; sum.push(Y.nc ? cn : row);
       rlLetters(Y.n).slice(-row.length).forEach((col, k) => { t = setV(t, col + (H - 1), row[k]); });
       const used = H + items.length;
@@ -145,7 +165,7 @@ async function rlFillTemplate(JSZip, tplB64, model) {
     d = d.replace(/<xdr:oneCellAnchor>[\s\S]*?<\/xdr:oneCellAnchor>/g, an => {
       const role = RL_IMG_ROLE[map[(an.match(/r:embed="([^"]+)"/) || [])[1]]]; if (!role) return an;
       const lg = L[role]; if (!lg) return '';
-      const p = rlLogoAnchor(role, lg.w, lg.h, Y.logo, Y.cw, Y.gap);
+      const p = Y.boxes ? rlLogoBox(role, lg.w, lg.h, Y.boxes) : rlLogoAnchor(role, lg.w, lg.h, Y.logo, Y.cw, Y.gap);
       return an.replace(/<xdr:from>[\s\S]*?<\/xdr:from><xdr:ext cx="\d+" cy="\d+"\/>/, `${p.from}<xdr:ext cx="${p.cx}" cy="${p.cy}"/>`).replace(/<a:xfrm>[\s\S]*?<\/a:xfrm>/, `<a:xfrm><a:off x="0" y="0"/><a:ext cx="${p.cx}" cy="${p.cy}"/></a:xfrm>`);
     });
     zip.file(`xl/drawings/drawing${i}.xml`, d);

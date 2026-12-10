@@ -9,6 +9,7 @@ const rlNc = () => rlIsNc(RLV.kind);
 const rlAllow = () => (RLV.log && RLV.log.allow != null ? RLV.log.allow : RL_NC_ALLOW);
 const rlCnt = list => rlCounts(list, RLV.kind, rlAllow());
 const rlNLogs = () => rlNc() ? 'eight' : 'seven';
+const rlMir = () => RLV.kind === 'mir';
 
 function rlMenuItemsHTML(p) {
   return RL_KINDS.map(k => {
@@ -134,7 +135,8 @@ const RL_PAGE = 50;
 // the WIR sheet has columns A to N; the MIR sheet has no Level and no Location (user, 21 Nov 2026), so A to L with a wider Reference No.
 const rlLL = () => !!RL_LAY[RLV.kind].lvl;   // Level and Location columns
 // the NCR and SOR sheets have A to N: description in E, then eight columns of dates, days and statuses
-const rlW = () => rlNc() ? [45, 89, 205, 80, 500, 115, 115, 115, 115, 115, 115, 115, 115, 245] : rlLL() ? [45, 89, 150, 80, 80, 150, 500, 115, 115, 115, 115, 115, 115, 245] : [45, 89, 205, 80, 500, 115, 115, 115, 115, 115, 115, 245];
+// MIR (sample of 10 Dec 2026): A to M, with LPO/PO No. and Delivery Note No. after the description
+const rlW = () => rlNc() ? [45, 89, 205, 80, 500, 115, 115, 115, 115, 115, 115, 115, 115, 245] : rlLL() ? [45, 89, 150, 80, 80, 150, 500, 115, 115, 115, 115, 115, 115, 245] : [45, 89, 255, 80, 500, 150, 150, 115, 115, 115, 115, 115, 245];
 const rlNC = () => rlW().length;
 const rlColsHTML = extra => `<colgroup>${rlW().concat(extra || []).map(w => `<col style="width:${w}px">`).join('')}</colgroup>`;
 // the head of an NCR / SOR sheet, as rows 1 to 9 of the workbook
@@ -159,8 +161,35 @@ function rlNcHeadHTML(disc, title2, c, dateCell) {
   ];
   return `<table class="ms-top rl-top rl-nc" style="width:${rlW().reduce((a, b) => a + b, 0)}px">${rlColsHTML()}<tbody>${rows.join('')}</tbody></table>`;
 }
+// the head of an MIR sheet, as rows 1 to 10 of the workbook (sample of 10 Dec 2026): the project bar with the project number, four block
+// rows, a logo box each for Client, Consultant, Main Contractor and Subcontractor, STATUS / TOTAL in front of the counters
+function rlMirHeadHTML(disc, title2, c, dateCell) {
+  const log = RLV.log, e = RLV.mode === 'edit', p = rlProj(), names = msLogoNames(p), B = rlBlock('mir');
+  const bar = rlBar('mir', p, log.block.title), pre = bar.slice(0, bar.length - log.block.title.length);
+  const proj = e ? `<span class="rl-bar-ed">${pre ? `<span>${esc(pre)}</span>` : ''}<input class="ms-in ms-in-proj" data-rl-bl="title" value="${esc(log.block.title)}" aria-label="Project" maxlength="400"></span>` : esc(bar);
+  const legend = i => { const [k, t] = MS_LEGEND[i]; return `<td class="t-code st-${msCls(k)}">${k}</td><td class="t-desc">${t}</td>`; };
+  const block = i => {
+    if (!B[i]) return `<td colspan="2" class="t-lab"></td><td colspan="2" class="t-val"></td>`;
+    const [k, label] = B[i];
+    return `<td colspan="2" class="t-lab">${label}</td><td colspan="2" class="t-val">${e ? `<span class="t-ed">:<input class="ms-in" data-rl-bl="${k}" value="${esc(log.block[k])}" aria-label="${label}" maxlength="400"></span>` : ': ' + esc(log.block[k])}</td>`;
+  };
+  const logo = k => { const lg = names[k] && logoOf(names[k]); return lg ? `<img src="${esc(logoUrl(lg.id))}" alt="${esc(names[k])} logo">` : ''; };
+  const rows = [
+    `<tr><td colspan="11" class="t-proj">${proj}</td><td colspan="2" class="t-legh">LEGENDS</td></tr>`,
+    `<tr>${block(0)}<td class="t-ll l">Client</td><td colspan="2" class="t-ll">Consultant</td><td colspan="2" class="t-ll">Main Contractor</td><td colspan="2" class="t-ll r">Subcontractor</td>${legend(0)}</tr>`,
+    `<tr>${block(1)}<td rowspan="3" class="t-logo l">${logo('client')}</td><td colspan="2" rowspan="3" class="t-logo">${logo('consultant')}</td><td colspan="2" rowspan="3" class="t-logo">${logo('contractor')}</td><td colspan="2" rowspan="3" class="t-logo r"><img src="${MS_LOGO}" alt="Oxypro Electromechanical Works LLC"></td>${legend(1)}</tr>`,
+    `<tr>${block(2)}${legend(2)}</tr>`, `<tr>${block(3)}${legend(3)}</tr>`,
+    `<tr>${block(4)}<td colspan="7" rowspan="2" class="t-title rl-big">${esc(title2)}</td>${legend(4)}</tr>`,
+    `<tr>${block(5)}${legend(5)}</tr>`,
+    `<tr class="t-gap"><td colspan="13"></td></tr>`,
+    `<tr><td class="t-date l rl-dt"></td><td class="t-date r rl-dt"></td><td colspan="2" rowspan="2" class="t-title">${esc(disc)}</td><td rowspan="2" class="t-title">${esc(title2)}</td><th class="t-sh">STATUS</th>${MS_COUNTED.map(k => `<td class="t-sh st-${msCls(k)}">${k}</td>`).join('')}<th class="t-sh">TOTAL</th></tr>`,
+    `<tr><td class="t-date l rl-db">Date:</td><td class="t-date r rl-db">${dateCell}</td><th class="t-sh">TOTAL</th>${MS_COUNTED.map(k => `<td class="t-sh" data-cnt="${k}">${c[k]}</td>`).join('')}<td class="t-sh" data-cnt="sub">${c.sub}</td></tr>`
+  ];
+  return `<table class="ms-top rl-top rl-mir" style="width:${rlW().reduce((a, b) => a + b, 0)}px">${rlColsHTML()}<tbody>${rows.join('')}</tbody></table>`;
+}
 function rlHeadHTML(disc, title2, c, dateCell) {
   if (rlNc()) return rlNcHeadHTML(disc, title2, c, dateCell);
+  if (rlMir()) return rlMirHeadHTML(disc, title2, c, dateCell);
   const log = RLV.log, e = RLV.mode === 'edit', p = rlProj(), names = msLogoNames(p);
   const proj = e ? `<input class="ms-in ms-in-proj" data-rl-bl="title" value="${esc(log.block.title)}" aria-label="Project" maxlength="400">` : esc(log.block.title);
   const legend = i => { const [k, t] = MS_LEGEND[i]; return `<td class="t-code st-${msCls(k)}">${k}</td><td colspan="2" class="t-desc">${t}</td>`; };
@@ -183,7 +212,7 @@ function rlHeadHTML(disc, title2, c, dateCell) {
   return `<table class="ms-top rl-top" style="width:${rlW().reduce((a, b) => a + b, 0)}px">${rlColsHTML()}<tbody>${rows.join('')}</tbody></table>`;
 }
 const RL_NC_HEAD = ['Received Date', 'Target\nClose-out Date', 'Close-out Date', 'Close-out\nElapsed Days', 'Consultant Response Date', 'Consultant\'s Response\nElapsed Days'];
-const rlHeadCells = () => { const K = rlK(); if (K.nc) return ['SN', 'Discipline', 'Reference No.', 'Rev. No.', K.desc].concat(RL_NC_HEAD, ['Status', 'Final Status', 'Remark']); return ['SN', 'Discipline', 'Reference No.', 'Rev. No.'].concat(rlLL() ? ['Level', K.loc] : []).concat([K.desc, 'Planned Submission Date', 'Submitted Date', 'Returned Date', 'Review Period\n(in days)', 'Status', 'Final Status', 'Remark']); };
+const rlHeadCells = () => { const K = rlK(); if (K.nc) return ['SN', 'Discipline', 'Reference No.', 'Rev. No.', K.desc].concat(RL_NC_HEAD, ['Status', 'Final Status', 'Remark']); if (rlMir()) return ['SN', 'Discipline', 'Reference No.', 'Rev. No.', K.desc, 'LPO/PO No.', 'Delivery Note No.', 'Submitted Date', 'Returned Date', 'Review Period\n(in days)', 'Status', 'Final Status', 'Remark']; return ['SN', 'Discipline', 'Reference No.', 'Rev. No.'].concat(rlLL() ? ['Level', K.loc] : []).concat([K.desc, 'Planned Submission Date', 'Submitted Date', 'Returned Date', 'Review Period\n(in days)', 'Status', 'Final Status', 'Remark']); };
 const rlTheadHTML = e => `<thead><tr>${rlHeadCells().map((l, i) => `<th${i < 3 ? ` class="rf${i + 1}"` : ''}>${esc(l).replace(/\n/g, '<br>')}</th>`).join('')}${e ? '<th class="ms-tools-h">Edit</th>' : ''}</tr></thead>`;
 // NCR / SOR: the target date is red when it has passed and the report is still OPEN or to be RESUBMITted (the Summary's Overdue)
 const rlNcOver = it => { const tg = msDay(rlTarget(it, rlAllow())); return tg != null && tg < msToday() && (it.fin === 'OPEN' || it.fin === 'RESUBMIT') ? ' ms-od' : ''; };
@@ -208,8 +237,29 @@ function rlNcRowHTML(it, no, idx, list, ro) {
     <td><textarea class="ms-c" data-k="rem" rows="1" aria-label="Remark" maxlength="400">${esc(it.rem)}</textarea></td>
     <td class="ms-tools">${rlRowTools(it, idx, list, K)}</td></tr>`;
 }
+function rlMirRowHTML(it, no, idx, list, ro) {
+  const e = RLV.mode === 'edit' && !ro, rv = msReview(it), K = rlK();
+  if (!e) {
+    return `<tr data-id="${it.id}"><td class="c rf1">${no}</td><td class="c rf2">${it.d}</td><td class="c rf3">${esc(it.ref)}</td><td class="c">${esc(it.rev)}</td><td class="rl-desc">${esc(it.desc)}</td>
+      <td class="c">${esc(it.lpo)}</td><td class="c">${esc(it.dn)}</td><td class="c">${msFmt(it.sub)}</td><td class="c">${msFmt(it.ret)}</td><td class="c">${rv}</td>
+      <td class="c st-${msCls(it.st) || 'none'}">${esc(it.st)}</td><td class="c st-${msCls(it.fin) || 'none'}">${esc(it.fin)}</td><td>${esc(it.rem)}</td></tr>`;
+  }
+  return `<tr data-id="${it.id}"><td class="c rf1">${no}</td><td class="c rf2">${it.d}</td>
+    <td class="rf3"><input class="ms-c c" data-k="ref" value="${esc(it.ref)}" aria-label="Reference no." maxlength="120"></td>
+    <td><input class="ms-c c" data-k="rev" value="${esc(it.rev)}" aria-label="Revision" maxlength="10"></td>
+    <td><textarea class="ms-c" data-k="desc" rows="1" aria-label="${esc(K.desc)}" maxlength="600" placeholder="${esc(K.descPh)}">${esc(it.desc)}</textarea></td>
+    <td><input class="ms-c c" data-k="lpo" value="${esc(it.lpo)}" aria-label="LPO/PO no." maxlength="120"></td>
+    <td><input class="ms-c c" data-k="dn" value="${esc(it.dn)}" aria-label="Delivery note no." maxlength="120"></td>
+    <td><input type="date" class="ms-c${it.sub ? '' : ' is-empty'}" data-k="sub" value="${it.sub}" aria-label="Submitted date"></td>
+    <td><input type="date" class="ms-c${it.ret ? '' : ' is-empty'}" data-k="ret" value="${it.ret}" aria-label="Returned date"></td>
+    <td class="c" data-rv>${rv}</td>
+    <td class="c">${msSelect('st', it)}</td><td class="c">${msSelect('fin', it)}</td>
+    <td><textarea class="ms-c" data-k="rem" rows="1" aria-label="Remark" maxlength="400">${esc(it.rem)}</textarea></td>
+    <td class="ms-tools">${rlRowTools(it, idx, list, K)}</td></tr>`;
+}
 function rlRowHTML(it, no, idx, list, ro) {
   if (rlNc()) return rlNcRowHTML(it, no, idx, list, ro);
+  if (rlMir()) return rlMirRowHTML(it, no, idx, list, ro);
   const e = RLV.mode === 'edit' && !ro, rv = msReview(it), K = rlK();
   if (!e) {
     return `<tr data-id="${it.id}"><td class="c rf1">${no}</td><td class="c rf2">${it.d}</td><td class="c rf3">${esc(it.ref)}</td><td class="c">${esc(it.rev)}</td>${rlLL() ? `<td class="c">${esc(it.lvl)}</td>` : ''}${rlLL() ? `<td class="c">${esc(it.loc)}</td>` : ''}<td class="rl-desc">${esc(it.desc)}</td>
@@ -232,7 +282,7 @@ function rlRowHTML(it, no, idx, list, ro) {
 function rlSheetHTML(code) {
   const log = RLV.log, e = RLV.mode === 'edit', list = rlItemsOf(log, code), c = rlCnt(list), K = rlK(), d = rlDiscs(RLV.kind).find(x => x.code === code);
   const full = list.length >= RL_MAX;
-  // a long log is shown 50 rows at a time (the standard sheet has 50 rows ready)
+  // a long log is shown 50 rows at a time
   const pages = Math.max(1, Math.ceil(list.length / RL_PAGE)); RLV.pg = Math.max(0, Math.min(pages - 1, RLV.pg));
   const from = RLV.pg * RL_PAGE, shown = list.slice(from, from + RL_PAGE);
   const pager = pages > 1 ? `<div class="rl-pager" role="group" aria-label="Rows"><button type="button" class="btn btn-sm" data-rl-act="pg" data-pg="0"${RLV.pg ? '' : ' disabled'}>First</button><button type="button" class="btn btn-sm" data-rl-act="pg" data-pg="${RLV.pg - 1}"${RLV.pg ? '' : ' disabled'}>Previous</button><span>Rows ${from + 1} to ${from + shown.length} of ${list.length}</span><button type="button" class="btn btn-sm" data-rl-act="pg" data-pg="${RLV.pg + 1}"${RLV.pg < pages - 1 ? '' : ' disabled'}>Next</button><button type="button" class="btn btn-sm" data-rl-act="pg" data-pg="${pages - 1}"${RLV.pg < pages - 1 ? '' : ' disabled'}>Last</button></div>` : '';
@@ -345,7 +395,7 @@ function rlOnInput(e) {
 }
 function rlAddItem(code, after) {
   const log = RLV.log, it = rlBlankItem(code, rlNextRef(log, code), RLV.kind);
-  if (after) { Object.assign(it, rlNc() ? { desc: after.desc, rec: after.rec } : { lvl: after.lvl, loc: after.loc, desc: after.desc, plan: after.plan }); log.items.splice(log.items.indexOf(after) + 1, 0, it); }
+  if (after) { Object.assign(it, rlNc() ? { desc: after.desc, rec: after.rec } : rlMir() ? { desc: after.desc, lpo: after.lpo } : { lvl: after.lvl, loc: after.loc, desc: after.desc, plan: after.plan }); log.items.splice(log.items.indexOf(after) + 1, 0, it); }
   else { const i = log.items.map(o => o.d === code).lastIndexOf(true); if (i >= 0) log.items.splice(i + 1, 0, it); else log.items.push(it); }
   rlSetDirty(); return it;
 }
@@ -436,7 +486,7 @@ async function rlSaveXlsx() {
   const lg = await msLogos(p), logos = {};
   for (const k of ['client', 'consultant', 'contractor']) logos[k] = lg[k] ? { b64: lg[k].data.split(',')[1], w: lg[k].w, h: lg[k].h } : null;
   const sheets = {}; for (const d of rlCodes(kind)) sheets[d] = rlItemsOf(log, d);
-  const u8 = await rlFillTemplate(window.JSZip, tpl, { kind, title: log.block.title, block: log.block, sheets, logos, allow: log.allow });
+  const u8 = await rlFillTemplate(window.JSZip, tpl, { kind, title: log.block.title, bar: rlBar(kind, rlProj(), log.block.title), block: log.block, sheets, logos, allow: log.allow });
   await saveFile(rlFileBase() + '.xlsx', new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
 }
 

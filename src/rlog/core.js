@@ -1,12 +1,14 @@
 /* ---------- WIR Log and MIR Log (request logs): model ----------
    The Oxypro standard workbooks "WIR Log - Standard.xlsx" and "MIR Log - Standard.xlsx" (user, 16 Nov 2026):
    Summary, seven discipline logs (MEC, PLU, ELE, ELV, FF, LPG, MEP), the Transmittal Sheet and the hidden guide sheets.
-   A log row: reference no., revision, level, location, description, planned / submitted / return dates, status, final status, remark. */
+   A WIR row: reference no., revision, level, location, description, planned / submitted / returned dates, status, final status, remark.
+   An MIR row (sample of 10 Dec 2026): reference no., revision, material description, LPO/PO no., delivery note no., submitted / returned dates,
+   status, final status, remark. Rows saved before that keep their old planned date, level and location, which the MIR log no longer shows. */
 const RL_KIND = {
   wir: { key: 'wir', short: 'WIR', name: 'WIR Log', item: 'WIR', items: 'WIRs', long: 'Work Inspection Request (WIR)', title: 'WORK INSPECTION REQUEST (WIR)',
     loc: 'Location Reference\nArea/Zone/Room no.', desc: 'Description', file: 'WIR Log', pat: 'OXY-WIR-MEP-{DISC}-{NNNN}', descPh: 'Description of the work to inspect' },
   mir: { key: 'mir', short: 'MIR', name: 'MIR Log', item: 'MIR', items: 'MIRs', long: 'Material Inspection Request (MIR)', title: 'MATERIAL INSPECTION REQUEST (MIR)',
-    loc: 'Delivery / Storage Location\nArea/Zone/Store', desc: 'Material Description', file: 'MIR Log', pat: 'OXY-MIR-MEP-{DISC}-{NNNN}', descPh: 'Material delivered' },
+    desc: 'Material Description', file: 'MIR Log', pat: 'OXY-MIR-MEP-{DISC}-{NNNN}', descPh: 'Material delivered' },
   // NCR Log and SOR Log (user's standards of 25 Nov 2026): eight logs (HSE too), statuses OPEN / CLOSED / RESUBMIT / UR, a target close-out date
   ncr: { key: 'ncr', nc: true, short: 'NCR', name: 'NCR Log', item: 'NCR', items: 'NCRs', long: 'Non Conformance Report (NCR)', title: 'NON CONFORMANCE REPORT (NCR)',
     desc: 'NCR Description', file: 'NCR Log', pat: '{CODE}-NCR-{DISC}-{NNN}', descPh: 'What does not conform', allowName: 'NCR_Allowance_Days',
@@ -36,12 +38,18 @@ const RL_DISC_NC = RL_DISC.concat([{ code: 'HSE', head: 'HEALTH, SAFETY & ENVIRO
 const rlDiscs = kind => rlIsNc(kind) ? RL_DISC_NC : RL_DISC;
 const rlCodes = kind => rlDiscs(kind).map(d => d.code);
 const RL_BLOCK = [['client', 'CLIENT'], ['consultant', 'CONSULTANT'], ['mepConsultant', 'MEP CONSULTANT'], ['mainContractor', 'MAIN CONTRACTOR'], ['mepContractor', 'MEP CONTRACTOR']];
+// the MIR workbook (user's sample of 10 Dec 2026) has four block rows: no MEP CONSULTANT row
+const RL_BLOCK_MIR = RL_BLOCK.filter(b => b[0] !== 'mepConsultant');
+const rlBlock = kind => kind === 'mir' ? RL_BLOCK_MIR : RL_BLOCK;
+// the project bar of the MIR log sheets starts with the project number ("P120 - ..."), as the sample; the Summary does not
+const rlBar = (kind, p, title) => { const no = String((p && p.no) || '').trim(), t = String(title || ''); return kind === 'mir' && no && !t.toUpperCase().startsWith(no.toUpperCase() + ' -') ? `${no} - ${t}` : t; };
 const RL_PART = 400;          // rows kept in one stored part
 const RL_MAX = 7000;          // rows the standard's Transmittal Sheet reads from each log (rows 12 to 7011)
 const RL_TPL_ROWS = 50;       // rows the standard has ready in each log
 
 const rlBlankItem = (d, ref, kind) => rlIsNc(kind)
   ? { id: msId(), d, ref: ref || '', rev: '0', desc: '', rec: '', close: '', resp: '', st: '', fin: '', rem: '' }
+  : kind === 'mir' ? { id: msId(), d, ref: ref || '', rev: '0', desc: '', lpo: '', dn: '', sub: '', ret: '', st: '', fin: '', rem: '' }
   : { id: msId(), d, ref: ref || '', rev: '0', lvl: '', loc: '', desc: '', plan: '', sub: '', ret: '', st: '', fin: '', rem: '' };
 function rlDefaultBlock(p) {
   const b = msDefaultBlock(p || {}), get = re => { const r = b.find(x => re.test(x.label)); return r ? r.value : ''; };
@@ -58,6 +66,7 @@ function rlClean(kind, x, p) {
     ? { id: s(it.id) || msId(), d: it.d, ref: s(it.ref).slice(0, 120), rev: s(it.rev).slice(0, 10), desc: s(it.desc).slice(0, 600),
         rec: msIso(it.rec), close: msIso(it.close), resp: msIso(it.resp), st: rlNcStatus(it.st), fin: rlNcStatus(it.fin), rem: s(it.rem).slice(0, 400) }
     : { id: s(it.id) || msId(), d: it.d, ref: s(it.ref).slice(0, 120), rev: s(it.rev).slice(0, 10), lvl: s(it.lvl).slice(0, 60), loc: s(it.loc).slice(0, 200), desc: s(it.desc).slice(0, 600),
+        ...(kind === 'mir' ? { lpo: s(it.lpo).slice(0, 120), dn: s(it.dn).slice(0, 120) } : {}),      // MIR: LPO/PO No. and Delivery Note No.
         plan: msIso(it.plan), sub: msIso(it.sub), ret: msIso(it.ret), st: msStatus(it.st), fin: msStatus(it.fin), rem: s(it.rem).slice(0, 400) });
   const log = { kind, v: 1, rev: s((x && x.rev) || '00').slice(0, 10), pat: s((x && x.pat) || rlDefaultPat(kind, p)).slice(0, 80), block, items,
     updatedAt: (x && x.updatedAt) || '', createdAt: (x && x.createdAt) || '' };
@@ -85,7 +94,8 @@ function rlCounts(items, kind, allow) {
   const c = { A: 0, B: 0, C: 0, D: 0, E: 0, UR: 0, n: items.length, overdue: 0, soon: 0 };
   for (const it of items) {
     if (c[it.fin] != null && it.fin !== 'n/a' && it.fin) c[it.fin]++;
-    const pd = msDay(it.plan); if (pd != null && !it.sub) { if (pd < t0) c.overdue++; else if (pd - t0 <= 7) c.soon++; }
+    const pd = kind === 'mir' ? null : msDay(it.plan);      // the MIR log has no planned date
+    if (pd != null && !it.sub) { if (pd < t0) c.overdue++; else if (pd - t0 <= 7) c.soon++; }
   }
   c.sub = c.A + c.B + c.C + c.D + c.E + c.UR; c.re = c.C + c.D;
   return c;

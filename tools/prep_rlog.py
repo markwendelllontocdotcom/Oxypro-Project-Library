@@ -151,6 +151,65 @@ def neutral_nc(files, kind):
     files['xl/workbook.xml'] = w.encode()
     return files
 
+# ---- MIR (user's sample "02. Templates/Template - MIR Log/MIR Log - Template.xlsx", 10 Dec 2026): columns A to M with LPO/PO No. and
+# Delivery Note No. in place of the Planned Submission Date, a block of four rows, a box of its own for each of Client, Consultant,
+# Main Contractor and Subcontractor, STATUS / TOTAL in front of the counters, 200 rows ready. The sample carries the CBD Phase 2
+# project; the application's copy is neutral, and three things the sample picked up while being made are tidied:
+# every log opens at its first row (some were left scrolled down), each logo is there once (six sheets had every logo twice,
+# one on top of the other), and the leftover formats of rows 212 to 1283 in columns F and G are left out.
+def neutral_mir(files):
+    sheets = sorted(n for n in files if re.fullmatch(r'xl/worksheets/sheet\d+\.xml', n))
+    T = {n: files[n].decode() for n in sheets}
+    ss = files['xl/sharedStrings.xml'].decode(); sis = re.findall(r'<si>.*?</si>', ss, flags=re.S)
+    def sidx(sheet, ref):
+        m = re.search(r'<c r="%s" s="\d+" t="s"><v>(\d+)</v></c>' % ref, T[sheet]); assert m, (sheet, ref); return int(m.group(1))
+    logs = ['xl/worksheets/sheet%d.xml' % k for k in range(2, 10)]            # seven logs and the Transmittal Sheet
+    bar = {sidx(n, 'A1') for n in logs}; assert len(bar) == 1, bar
+    sis[bar.pop()] = '<si><t>PROJECT NAME HERE</t></si>'
+    sis[sidx('xl/worksheets/sheet1.xml', 'A1')] = '<si><t xml:space="preserve">PROJECT : </t></si>'
+    for r in (2, 3, 4):
+        ix = {sidx(n, 'C%d' % r) for n in logs}; assert len(ix) == 1, (r, ix); sis[ix.pop()] = '<si><t>: XXX</t></si>'
+    assert all(re.sub('<[^>]+>', '', sis[sidx(n, 'C5')]).startswith(': OXYPRO') for n in logs)
+    def blank_formula(m):
+        attrs = re.sub(r' t="\w+"', '', m.group(1)); return '<c %s t="str">%s<v></v></c>' % (attrs.strip(), m.group(2))
+    FCELL = r'<c ([^>]*)>(<f[^>]*>[^<]*</f>|<f[^>]*/>)(?:<v>[^<]*</v>|<v/>)?</c>'
+    for n in logs:
+        k = int(re.search(r'sheet(\d+)', n).group(1)); t = T[n]
+        a = t.index('<row r="12"'); b = t.index('</sheetData>'); body = t[a:b]
+        if k <= 8:
+            c = body.find('<row r="212"')
+            if c >= 0: body = body[:c]
+            assert len(re.findall(r'<row r="\d+"', body)) == 200, n
+            def cell(m):
+                col = m.group(1)
+                if m.group(0).find('<f') >= 0 or col in ('A', 'B'): return m.group(0)
+                return '<c r="%s%s" s="%s"/>' % (col, m.group(2), m.group(3))
+            body = re.sub(r'<c r="([A-Z]+)(\d+)" s="(\d+)"[^>]*?(?:/>|>.*?</c>)', cell, body, flags=re.S)
+        body = re.sub(FCELL, blank_formula, body)
+        t = t[:a] + body + t[b:]
+        if k <= 8: t = re.sub(r'<dimension ref="[^"]+"/>', '<dimension ref="A1:M211"/>', t, count=1)
+        for col in 'GHIJKLM':
+            t, c = re.subn(r'(<c r="%s10"[^>]*>(?:<f[^>]*>[^<]*</f>))<v>[^<]*</v>' % col, r'\g<1><v>0</v>', t); assert c == 1, (n, col)
+        t, c = re.subn(r'<sheetViews>.*?</sheetViews>', lambda m: re.sub(r'(topLeftCell|activeCell|sqref)="[A-Z]+\d+(?::[A-Z]+\d+)?"', lambda q: q.group(1) + '="A12"', m.group(0)), t, flags=re.S); assert c == 1
+        T[n] = t; files[n] = t.encode()
+    t = T['xl/worksheets/sheet1.xml']
+    for r in range(6, 14):
+        for col in 'CDEFGHIJ': t, c = re.subn(r'(<c r="%s%d"[^>]*>(?:<f[^>]*>[^<]*</f>|<f[^>]*/>))<v>[^<]*</v>' % (col, r), r'\g<1><v>0</v>', t); assert c == 1, (col, r)
+    T['xl/worksheets/sheet1.xml'] = t; files['xl/worksheets/sheet1.xml'] = t.encode()
+    used = set(int(x) for t in T.values() for x in re.findall(r't="s"><v>(\d+)</v>', t))
+    sis = [x if i in used else '<si><t></t></si>' for i, x in enumerate(sis)]
+    a = ss.index('<si>'); b = ss.rindex('</si>') + 5
+    files['xl/sharedStrings.xml'] = (ss[:a] + ''.join(sis) + ss[b:]).encode()
+    for k in range(2, 10):                                                     # each logo once
+        n = 'xl/drawings/drawing%d.xml' % k; d = files[n].decode(); seen = set()
+        def one(m):
+            e = re.search(r'r:embed="([^"]+)"', m.group(0)).group(1)
+            if e in seen: return ''
+            seen.add(e); return m.group(0)
+        d = re.sub(r'<xdr:oneCellAnchor>.*?</xdr:oneCellAnchor>', one, d, flags=re.S); assert len(seen) == 4, (n, seen)
+        files[n] = d.encode()
+    return files
+
 def prep(src, kind):
     zin = zipfile.ZipFile(src); out = os.path.join(here, 'build', 'rlog', kind + '.xlsx')
     files = {it.filename: zin.read(it.filename) for it in zin.infolist() if it.filename != 'xl/calcChain.xml'}
@@ -161,14 +220,15 @@ def prep(src, kind):
     t, a = re.subn(r'<mc:AlternateContent[^>]*>.*?</mc:AlternateContent>', '', t, flags=re.S); assert a <= 1
     t, b = re.subn(r'<calcPr calcId="(\d+)"([^>]*)/>', lambda m: '<calcPr calcId="%s"%s fullCalcOnLoad="1"/>' % (m.group(1), m.group(2).replace(' fullCalcOnLoad="1"', '')), t); assert b == 1
     files['xl/workbook.xml'] = t.encode()
-    if kind in ('wir', 'mir'):
+    if kind == 'wir':
         for n in order: files[n] = rev_no(n, files[n])
-    if kind == 'mir':
-        for n in order: files[n] = drop_cols(n, files[n])
+    # MIR until 10 Dec 2026: rev_no and drop_cols (columns E and F out of the old standard). The sample of 10 Dec has its own columns.
+    if kind == 'mir': files = neutral_mir(files)
     if kind in ('ncr', 'sor'): files = neutral_nc(files, kind)
     zout = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9)
     for n in order:
-        zi = zipfile.ZipInfo(n, date_time=(2026, 11, 25, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
+        zi = zipfile.ZipInfo(n, date_time=(2026, 12, 10, 0, 0, 0) if kind == 'mir' else (2026, 11, 25, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
         zout.writestr(zi, files[n], compresslevel=9)
     zout.close(); print(out, os.path.getsize(out) // 1024, 'KB')
-for k, f in zip(['wir', 'mir', 'ncr', 'sor'], sys.argv[1:5]): prep(f, k)
+for k, f in zip(['wir', 'mir', 'ncr', 'sor'], sys.argv[1:5]):
+    if f != '-': prep(f, k)          # '-' leaves that template as it is

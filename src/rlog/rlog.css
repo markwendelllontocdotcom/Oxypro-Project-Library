@@ -32,3 +32,7 @@
 /* NCR and SOR: the Client and the Consultant logo with a clear space between them (user's sample, 25 Nov 2026) */
 .rl-nc .rl-pair{gap:60px;padding:0 10px;justify-content:space-between}
 .rl-nc .rl-pair-lab{padding:0 10px}
+/* MIR (sample of 10 Dec 2026): the project number in front of the project bar while editing; the block values wrap in their two columns */
+.rl-bar-ed{display:flex;align-items:center;gap:8px}.rl-bar-ed>span{white-space:nowrap}.rl-bar-ed>input{flex:1;min-width:0}
+.rl-mir .t-val{overflow-wrap:anywhere}
+.rl-mir .t-logo img{max-width:232px}
