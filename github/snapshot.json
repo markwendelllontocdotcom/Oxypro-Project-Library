@@ -1,6 +1,6 @@
 {
- "date": "6 Nov 2026",
- "taken": "2026-11-06T11:10:00Z",
+ "date": "10 Dec 2026",
+ "taken": "2026-12-10T08:00:00Z",
  "projects": {
   "P096": {
    "area": "Sobha Hartland, Meydan / Mohammed Bin Rashid (MBR) City, Dubai",
@@ -16,7 +16,7 @@
    "levels": "G+2P+12+R",
    "mainContractor": "Aroma International Building Contracting",
    "mepConsultant": "JT & Partners",
-   "name": "TheBerkely Place",
+   "name": "The Berkely Place",
    "no": "P096",
    "photos": [
     {
@@ -580,9 +580,10 @@
    "scopeType": "",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-11-02T10:30:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2025-27"
+   "year": "2025-27",
+   "startDate": "2025-04-19"
   },
   "P113": {
    "area": "Al Barsha South Second, Dubai Science Park, Dubai",
@@ -630,9 +631,10 @@
    "scopeType": "",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-11-02T10:30:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2025-27"
+   "year": "2025-27",
+   "startDate": "2025-06-30"
   },
   "P114": {
    "area": "Plot No. PJA-SPN-CF-003, Palm Jabel Ali, Trunk Area",
@@ -676,9 +678,10 @@
    "scopeType": "",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-11-02T10:30:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2026-28"
+   "year": "2026-28",
+   "startDate": "2026-07-01"
   },
   "P115": {
    "area": "DHE-PA9B.0008 - Plot No.63111924, Dubai Hills Estate, Dubai",
@@ -726,9 +729,10 @@
    "scopeType": "",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-11-02T10:30:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2026-28"
+   "year": "2026-28",
+   "startDate": "2026-03-01"
   },
   "P117": {
    "area": "Meydan City, Dubai",
@@ -814,9 +818,10 @@
    "scopeType": "",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-11-02T10:30:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2026-28"
+   "year": "2026-28",
+   "startDate": "2026-04-01"
   },
   "P119": {
    "area": "Dubai, Mohammed Bin Rashid City, District 11, Al Safa 3, Meydan",
@@ -864,9 +869,10 @@
    "scopeType": "",
    "sectors": "Residential Villas",
    "status": "Ongoing",
-   "updatedAt": "2026-11-06T10:55:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2026-28"
+   "year": "2026-28",
+   "startDate": "2026-07-01"
   },
   "P120": {
    "area": "Plot 8210, Al Jada, Al Muweileh, Sharjah, UAE",
@@ -914,9 +920,10 @@
    "scopeType": "",
    "sectors": "Commercial Offices, Business Hub, Retail Spaces",
    "status": "Ongoing",
-   "updatedAt": "2026-10-31T06:20:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2026-28"
+   "year": "2026-28",
+   "startDate": "2026-10-20"
   },
   "P121": {
    "area": "Ramhan Island, Abu Dhabi",
@@ -960,9 +967,10 @@
    "scopeType": "",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-11-06T10:55:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2026-28"
+   "year": "2026-28",
+   "startDate": "2026-10-01"
   },
   "P122": {
    "area": "Plot No. JVC17TCP001B, Jumeirah Village Circle, Al Barsha South Fourth, Dubai",
@@ -1010,9 +1018,10 @@
    "scopeType": "",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-11-02T10:30:00.000Z",
+   "updatedAt": "2026-12-10T08:00:00.000Z",
    "value": "",
-   "year": "2026-28"
+   "year": "2026-28",
+   "startDate": "2026-11-01"
   }
  },
  "logos": {
