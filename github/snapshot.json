@@ -1,6 +1,6 @@
 {
  "date": "10 Dec 2026",
- "taken": "2026-12-10T08:20:00Z",
+ "taken": "2026-12-10T08:22:00Z",
  "projects": {
   "P096": {
    "area": "Sobha Hartland, Meydan / Mohammed Bin Rashid (MBR) City, Dubai",
@@ -46,11 +46,11 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential Building",
    "startDate": "",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": ""
   },
@@ -101,11 +101,11 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Commercial Office Building",
    "startDate": "",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": ""
   },
@@ -152,11 +152,11 @@
     null
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Commercial Office Building",
    "startDate": "",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": ""
   },
@@ -192,11 +192,11 @@
     null
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Health Care",
    "startDate": "",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": ""
   },
@@ -235,10 +235,10 @@
     null
    ],
    "scope": "• Engineering, Supply, Installation, Testing & Commisioning of MEchanical, Electrical, Plumbing & Drainage, ELV, ICT and Fire Life Safety Work\n• Installation, Testing & Commissioning of MEP Final Fix and Handover of MEP Works\n• Project Management Services - Testing & Commissionin",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Mall, Retail, Leisure, Entertainment",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2023-25"
   },
@@ -285,10 +285,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2024-26"
   },
@@ -335,10 +335,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2024-26"
   },
@@ -385,10 +385,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2024-26"
   },
@@ -435,10 +435,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Handover Stage",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2024-26"
   },
@@ -485,10 +485,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Handover Stage",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2024-26"
   },
@@ -531,10 +531,10 @@
     null
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Smart Parking Facility",
    "status": "Handover Stage",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2025-26"
   },
@@ -577,10 +577,10 @@
     null
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2025-27",
    "startDate": "2025-04-19"
@@ -628,10 +628,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2025-27",
    "startDate": "2025-06-30"
@@ -675,10 +675,10 @@
     null
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2026-28",
    "startDate": "2026-07-01"
@@ -726,10 +726,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2026-28",
    "startDate": "2026-03-01"
@@ -765,10 +765,10 @@
     null
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Smart Parking Facility",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2026-28"
   },
@@ -815,10 +815,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2026-28",
    "startDate": "2026-04-01"
@@ -866,10 +866,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential Villas",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2026-28",
    "startDate": "2026-07-01"
@@ -917,10 +917,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Commercial Offices, Business Hub, Retail Spaces",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2026-28",
    "startDate": "2026-10-20"
@@ -964,10 +964,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2026-28",
    "startDate": "2026-10-01"
@@ -1015,10 +1015,10 @@
     }
    ],
    "scope": "All MEP Scope of Works",
-   "scopeType": "Supply, Installation, Testing and Commissioning",
+   "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:20:00.000Z",
+   "updatedAt": "2026-12-10T08:22:00.000Z",
    "value": "",
    "year": "2026-28",
    "startDate": "2026-11-01"
