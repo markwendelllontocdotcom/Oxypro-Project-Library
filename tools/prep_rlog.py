@@ -225,6 +225,18 @@ def block4(files, last):
         files[n] = t.encode()
     return files
 
+# ---- NCR and SOR legends (user's picture, 11 Dec 2026): the same four meanings in both workbooks, without the log's name
+NC_LEGEND = {3: 'OPEN - CORRECTIVE ACTION PENDING', 4: 'CLOSED', 5: 'REVISE &amp; RESUBMIT', 6: 'UNDER REVIEW BY CONSULTANT'}
+def legend_nc(files):
+    # written into the cells M3:M6 of the logs and the Transmittal Sheet as their own text (the SOR Transmittal Sheet shared its
+    # words with other cells)
+    for k in range(2, 11):
+        n = 'xl/worksheets/sheet%d.xml' % k; t = files[n].decode()
+        for r, text in NC_LEGEND.items():
+            t, c = re.subn(r'<c r="M%d" s="(\d+)" t="s"><v>\d+</v></c>' % r, lambda m: '<c r="M%d" s="%s" t="inlineStr"><is><t>%s</t></is></c>' % (r, m.group(1), text), t); assert c == 1, (n, r)
+        files[n] = t.encode()
+    return files
+
 def prep(src, kind):
     zin = zipfile.ZipFile(src); out = os.path.join(here, 'build', 'rlog', kind + '.xlsx')
     files = {it.filename: zin.read(it.filename) for it in zin.infolist() if it.filename != 'xl/calcChain.xml'}
@@ -242,9 +254,10 @@ def prep(src, kind):
     if kind in ('ncr', 'sor'): files = neutral_nc(files, kind)
     if kind == 'wir': files = block4(files, 9)
     if kind in ('ncr', 'sor'): files = block4(files, 10)
+    if kind in ('ncr', 'sor'): files = legend_nc(files)
     zout = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9)
     for n in order:
-        zi = zipfile.ZipInfo(n, date_time=(2026, 12, 10, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
+        zi = zipfile.ZipInfo(n, date_time=(2026, 12, 11, 0, 0, 0) if kind in ('ncr', 'sor') else (2026, 12, 10, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
         zout.writestr(zi, files[n], compresslevel=9)
     zout.close(); print(out, os.path.getsize(out) // 1024, 'KB')
 for k, f in zip(['wir', 'mir', 'ncr', 'sor'], sys.argv[1:5]):

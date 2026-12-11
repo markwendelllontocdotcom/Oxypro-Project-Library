@@ -4,6 +4,8 @@
    A WIR row: reference no., revision, level, location, description, planned / submitted / returned dates, status, final status, remark.
    An MIR row (sample of 10 Dec 2026): reference no., revision, material description, LPO/PO no., delivery note no., submitted / returned dates,
    status, final status, remark. Rows saved before that keep their old planned date, level and location, which the MIR log no longer shows. */
+// the legends of the NCR and SOR logs (user's picture, 11 Dec 2026): the same in both
+const RL_NC_LEGEND = [['OPEN', 'OPEN - CORRECTIVE ACTION PENDING'], ['CLOSED', 'CLOSED'], ['RESUBMIT', 'REVISE & RESUBMIT'], ['UR', 'UNDER REVIEW BY CONSULTANT']];
 const RL_KIND = {
   wir: { key: 'wir', short: 'WIR', name: 'WIR Log', item: 'WIR', items: 'WIRs', long: 'Work Inspection Request (WIR)', title: 'WORK INSPECTION REQUEST (WIR)',
     loc: 'Location Reference\nArea/Zone/Room no.', desc: 'Description', file: 'WIR Log', pat: 'OXY-WIR-MEP-{DISC}-{NNNN}', descPh: 'Description of the work to inspect' },
@@ -12,10 +14,10 @@ const RL_KIND = {
   // NCR Log and SOR Log (user's standards of 25 Nov 2026): eight logs (HSE too), statuses OPEN / CLOSED / RESUBMIT / UR, a target close-out date
   ncr: { key: 'ncr', nc: true, short: 'NCR', name: 'NCR Log', item: 'NCR', items: 'NCRs', long: 'Non Conformance Report (NCR)', title: 'NON CONFORMANCE REPORT (NCR)',
     desc: 'NCR Description', file: 'NCR Log', pat: '{CODE}-NCR-{DISC}-{NNN}', descPh: 'What does not conform', allowName: 'NCR_Allowance_Days',
-    legend: [['OPEN', 'NCR OPEN - CORRECTIVE ACTION PENDING'], ['CLOSED', 'NCR CLOSED OUT'], ['RESUBMIT', 'REVISE & RESUBMIT CORRECTIVE ACTION'], ['UR', 'UNDER REVIEW BY CONSULTANT']] },
+    legend: RL_NC_LEGEND },
   sor: { key: 'sor', nc: true, short: 'SOR', name: 'SOR Log', item: 'SOR', items: 'SORs', long: 'Site Observation Report (SOR)', title: 'SITE OBSERVATION REPORT (SOR)',
     desc: 'SOR Description', file: 'SOR Log', pat: '{CODE}-SOR-{DISC}-{NNN}', descPh: 'What was observed', allowName: 'SOR_Allowance_Days',
-    legend: [['OPEN', 'SOR OPEN - CORRECTIVE ACTION PENDING'], ['CLOSED', 'SOR CLOSED OUT'], ['RESUBMIT', 'REVISE & RESUBMIT CORRECTIVE ACTION'], ['UR', 'UNDER REVIEW BY CONSULTANT']] }
+    legend: RL_NC_LEGEND }
 };
 const RL_KINDS = ['wir', 'mir', 'ncr', 'sor'];
 const rlIsNc = kind => !!(RL_KIND[kind] && RL_KIND[kind].nc);
