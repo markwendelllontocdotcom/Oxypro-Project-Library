@@ -701,7 +701,7 @@ const LIBS = {
 };
 const EMIRATES = { DXB: 'Dubai', AUH: 'Abu Dhabi', SHJ: 'Sharjah', AJM: 'Ajman', RAK: 'Ras Al Khaimah', FUJ: 'Fujairah', UAQ: 'Umm Al Quwain' };
 const SLOT_NAMES = ['Main photo', 'Photo 2', 'Photo 3', 'Photo 4', 'Photo 5'];
-const APP_VERSION = '1.23.2';
+const APP_VERSION = '1.23.3';
 const APP_DATE = '11 Dec 2026';   // shown in the footer and in About
 /* which edition runs: Claude (shared database) or the GitHub edition (static website, see runtime.js) */
 const GH = window.__OPL_EDITION === 'github';
@@ -3365,6 +3365,7 @@ function bindView() {
 }
 /* ---------- About ---------- */
 const ABOUT_CHANGES = [
+  ['1.23.3', '11 Dec 2026', 'NCR Log and SOR Log: the Summary column "Total Raised" is now "Total Received", on the page and in the Excel file.'],
   ['1.23.2', '11 Dec 2026', 'NCR Log and SOR Log: the legends read OPEN - CORRECTIVE ACTION PENDING, CLOSED, REVISE & RESUBMIT and UNDER REVIEW BY CONSULTANT, on the page and in the Excel file.'],
   ['1.23.1', '10 Dec 2026', 'PowerPoint, PDF and Excel files: when the library a file needs cannot be fetched from its usual address, two other addresses are tried before an error shows.'],
   ['1.23.0', '10 Dec 2026', 'All QA/QC logs: the Consultant named in the block is the MEP consultant (the lead consultant where one consultancy covers everything), with its logo. For a project with a separate lead consultant, Edit has "+ Lead Consultant row", which adds that row under the Consultant on the page and in the Excel file.'],

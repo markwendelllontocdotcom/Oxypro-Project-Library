@@ -918,7 +918,7 @@ const LIBS = {
 };
 const EMIRATES = { DXB: 'Dubai', AUH: 'Abu Dhabi', SHJ: 'Sharjah', AJM: 'Ajman', RAK: 'Ras Al Khaimah', FUJ: 'Fujairah', UAQ: 'Umm Al Quwain' };
 const SLOT_NAMES = ['Main photo', 'Photo 2', 'Photo 3', 'Photo 4', 'Photo 5'];
-const APP_VERSION = '1.23.2';
+const APP_VERSION = '1.23.3';
 const APP_DATE = '11 Dec 2026';   // shown in the footer and in About
 /* which edition runs: Claude (shared database) or the GitHub edition (static website, see runtime.js) */
 const GH = window.__OPL_EDITION === 'github';
@@ -3582,6 +3582,7 @@ function bindView() {
 }
 /* ---------- About ---------- */
 const ABOUT_CHANGES = [
+  ['1.23.3', '11 Dec 2026', 'NCR Log and SOR Log: the Summary column "Total Raised" is now "Total Received", on the page and in the Excel file.'],
   ['1.23.2', '11 Dec 2026', 'NCR Log and SOR Log: the legends read OPEN - CORRECTIVE ACTION PENDING, CLOSED, REVISE & RESUBMIT and UNDER REVIEW BY CONSULTANT, on the page and in the Excel file.'],
   ['1.23.1', '10 Dec 2026', 'PowerPoint, PDF and Excel files: when the library a file needs cannot be fetched from its usual address, two other addresses are tried before an error shows.'],
   ['1.23.0', '10 Dec 2026', 'All QA/QC logs: the Consultant named in the block is the MEP consultant (the lead consultant where one consultancy covers everything), with its logo. For a project with a separate lead consultant, Edit has "+ Lead Consultant row", which adds that row under the Consultant on the page and in the Excel file.'],
@@ -5674,7 +5675,7 @@ function rlSumFootHTML(K, w, log) {
   return `<p class="hint">${log.updatedAt ? `Saved in ${MS_WHERE} ${esc(new Date(log.updatedAt).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}.` : `Not saved in ${MS_WHERE} yet.`}</p>
     ${w && log.updatedAt ? (RLV.rm === 'LOG' ? `<div class="confirm"><span>Delete the ${K.name} of ${esc(rlName())} from ${MS_WHERE}? This cannot be undone. Download it first with Save as Excel if you may need it.</span><div class="btns"><button type="button" class="btn btn-sm btn-danger-solid" data-rl-act="del-yes">Delete log</button><button type="button" class="btn btn-sm" data-rl-act="rm-no">Cancel</button></div></div>` : '<div><button type="button" class="btn btn-sm btn-ghost btn-danger" data-rl-act="del">Delete this log</button></div>') : ''}`;
 }
-// the Summary of an NCR / SOR log: Total Raised, the four statuses, Overdue, Closure % and the average days to close
+// the Summary of an NCR / SOR log: Total Received, the four statuses, Overdue, Closure % and the average days to close
 function rlNcSummaryHTML() {
   const log = RLV.log, w = msCanSave(), K = rlK(), discs = rlDiscs(RLV.kind);
   const rows = discs.map(d => ({ code: d.code, label: `${K.short} - ${d.sum}`, c: rlCnt(rlItemsOf(log, d.code)) })), tot = rlCnt(log.items);
@@ -5685,10 +5686,10 @@ function rlNcSummaryHTML() {
   const noFin = log.items.filter(it => !it.fin).length;
   return `<div class="ms-scroll ms-scroll-sum"><div class="ms-paper ms-paper-sum">
     <div class="ms-sum-head"><div><div class="ms-h-title">PROJECT : ${esc(log.block.title)}</div><div class="ms-h-sub">${esc(K.title)} SUMMARY</div><div class="ms-date"><b>DATE:</b> ${esc(msFmtSlash(msFromDay(msToday())))} &nbsp; <b>Target close-out allowance (days):</b> ${rlAllow()}</div></div><div class="ms-sum-logo"><img src="${MS_LOGO}" alt="Oxypro"></div></div>
-    <table class="ms-sum rl-ncsum"><thead><tr><th>SN</th><th>${esc(K.long)}</th><th>Total Raised</th>${RL_NC_STATUS.map(k => `<th class="st-${k}">${k}</th>`).join('')}<th>Overdue</th><th>Closure %</th><th>Avg Days to Close</th><th>Remarks</th></tr></thead>
+    <table class="ms-sum rl-ncsum"><thead><tr><th>SN</th><th>${esc(K.long)}</th><th>Total Received</th>${RL_NC_STATUS.map(k => `<th class="st-${k}">${k}</th>`).join('')}<th>Overdue</th><th>Closure %</th><th>Avg Days to Close</th><th>Remarks</th></tr></thead>
     <tbody>${rows.map((r, i) => `<tr><td class="c">${i + 1}</td><td><button type="button" class="ms-link" data-rl-tab="${r.code}">${esc(r.label)}</button></td>${vals(r.c, r.c.avg).map(cell).join('')}<td></td></tr>`).join('')}
     <tr class="ms-sum-tot"><td colspan="2" class="c">TOTAL</td>${vals(tot, avgAll).map((v, i) => `<td class="c${i >= 1 && i <= 4 ? ' st-' + RL_NC_STATUS[i - 1] : ''}">${v}</td>`).join('')}<td></td></tr></tbody></table>
-    <p class="rl-sumnote">Overdue = OPEN or RESUBMIT ${K.items} past their Target Close-out Date. Closure % = CLOSED / Total Raised. Counts use each log's Final Status.</p>
+    <p class="rl-sumnote">Overdue = OPEN or RESUBMIT ${K.items} past their Target Close-out Date. Closure % = CLOSED / Total Received. Counts use each log's Final Status.</p>
   </div></div>
   <div class="ms-facts">
     <p>${log.items.length} ${log.items.length === 1 ? K.item : K.items} in the log. ${tot.CLOSED} closed, ${tot.OPEN + tot.RESUBMIT} open or to be resubmitted, ${tot.UR} under review.${noFin ? ` ${noFin} without a final status (not counted in the summary, as in the workbook).` : ''}${tot.overdue ? ` <b class="ms-red">${tot.overdue} overdue</b> (target close-out date passed).` : ''}</p>

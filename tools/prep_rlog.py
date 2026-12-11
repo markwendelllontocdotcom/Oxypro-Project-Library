@@ -237,6 +237,12 @@ def legend_nc(files):
         files[n] = t.encode()
     return files
 
+def received_nc(files):
+    # 11 Dec 2026: the Summary heading and its note say "Total Received", not "Total Raised"
+    ss = files['xl/sharedStrings.xml'].decode(); assert ss.count('Total Raised') == 2
+    files['xl/sharedStrings.xml'] = ss.replace('Total Raised', 'Total Received').encode()
+    return files
+
 def prep(src, kind):
     zin = zipfile.ZipFile(src); out = os.path.join(here, 'build', 'rlog', kind + '.xlsx')
     files = {it.filename: zin.read(it.filename) for it in zin.infolist() if it.filename != 'xl/calcChain.xml'}
@@ -255,6 +261,7 @@ def prep(src, kind):
     if kind == 'wir': files = block4(files, 9)
     if kind in ('ncr', 'sor'): files = block4(files, 10)
     if kind in ('ncr', 'sor'): files = legend_nc(files)
+    if kind in ('ncr', 'sor'): files = received_nc(files)
     zout = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9)
     for n in order:
         zi = zipfile.ZipInfo(n, date_time=(2026, 12, 11, 0, 0, 0) if kind in ('ncr', 'sor') else (2026, 12, 10, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
