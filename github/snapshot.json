@@ -1,6 +1,6 @@
 {
- "date": "10 Dec 2026",
- "taken": "2026-12-10T08:22:00Z",
+ "date": "17 Dec 2026",
+ "taken": "2026-12-17T07:35:00.000Z",
  "projects": {
   "P096": {
    "area": "Sobha Hartland, Meydan / Mohammed Bin Rashid (MBR) City, Dubai",
@@ -234,11 +234,11 @@
     null,
     null
    ],
-   "scope": "• Engineering, Supply, Installation, Testing & Commisioning of MEchanical, Electrical, Plumbing & Drainage, ELV, ICT and Fire Life Safety Work\n• Installation, Testing & Commissioning of MEP Final Fix and Handover of MEP Works\n• Project Management Services - Testing & Commissionin",
+   "scope": "• Engineering, Supply, Installation, Testing & Commisioning of Mechanical, Electrical, Plumbing & Drainage, ELV, ICT and Fire Life Safety Work\n• Installation, Testing & Commissioning of MEP Final Fix and Handover of MEP Works\n• Project Management Services - Testing & Commissionin",
    "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Mall, Retail, Leisure, Entertainment",
    "status": "Completed",
-   "updatedAt": "2026-12-10T08:22:00.000Z",
+   "updatedAt": "2026-12-17T07:35:00.000Z",
    "value": "",
    "year": "2023-25"
   },
@@ -639,7 +639,7 @@
   "P114": {
    "area": "Plot No. PJA-SPN-CF-003, Palm Jabel Ali, Trunk Area",
    "authorities": "DM, DEWA, DCD, DDA, RTA, Etisalat/DU",
-   "client": "Palm Jebel Ali",
+   "client": "Dubai Holdings Real Estate",
    "code": "P114",
    "codes": "DCD, DEWA, DM, UAE Fire and Life Safety Code of Practice, BS, IIEE, ASHRAE",
    "createdAt": "2026-10-24T06:15:00.000Z",
@@ -678,7 +678,7 @@
    "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:22:00.000Z",
+   "updatedAt": "2026-12-17T07:35:00.000Z",
    "value": "",
    "year": "2026-28",
    "startDate": "2026-07-01"
@@ -920,10 +920,13 @@
    "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Commercial Offices, Business Hub, Retail Spaces",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:22:00.000Z",
+   "updatedAt": "2026-12-17T07:35:00.000Z",
    "value": "",
    "year": "2026-28",
-   "startDate": "2026-10-20"
+   "startDate": "2026-10-20",
+   "extra": {
+    "building_classification": "LEED Silver Certification"
+   }
   },
   "P121": {
    "area": "Ramhan Island, Abu Dhabi",
@@ -938,7 +941,7 @@
    "levels": "B+G+4-5+Rroof",
    "mainContractor": "Rowad Modern Engineering",
    "mepConsultant": "GCE Consultants",
-   "name": "Marina Apartments MUA3 MUA4",
+   "name": "Marina Apartments MUA3 & MUA4",
    "no": "P121",
    "photos": [
     {
@@ -967,10 +970,13 @@
    "scopeType": "Engineering, Supply, Installation, Testing & Commissioning",
    "sectors": "Residential & Commercial Building",
    "status": "Ongoing",
-   "updatedAt": "2026-12-10T08:22:00.000Z",
+   "updatedAt": "2026-12-17T07:35:00.000Z",
    "value": "",
    "year": "2026-28",
-   "startDate": "2026-10-01"
+   "startDate": "2026-10-01",
+   "extra": {
+    "building_classification": "Estidama Pearl Rating"
+   }
   },
   "P122": {
    "area": "Plot No. JVC17TCP001B, Jumeirah Village Circle, Al Barsha South Fourth, Dubai",
@@ -1332,6 +1338,13 @@
    "w": 700,
    "h": 279,
    "updatedAt": "2026-11-06T11:10:00.000Z"
+  },
+  "dubai-holdings-real-estate": {
+   "name": "Dubai Holdings Real Estate",
+   "id": "be835a1e578e316381efd53be04566e3",
+   "w": 700,
+   "h": 433,
+   "updatedAt": "2026-12-17T07:35:00.000Z"
   }
  }
 }
